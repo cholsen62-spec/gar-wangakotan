@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GAR · Kotan-Wanga — Distribution, Droits ACP, SHA-256 & Wave</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- ÉCRAN DE CONNEXION / INSCRIPTION -->
+  <div id="authScreen" class="auth-overlay">
+    <div class="auth-box">
+      <div class="brand-badge">GAR · KOTAN-WANGA</div>
+      <h2>Espace Créateur & Label</h2>
+      <p class="muted">Connectez-vous pour gérer votre catalogue, vos droits ACP (Auteur · Compositeur · Producteur) et vos retraits Wave / Mobile Money.</p>
+      
+      <form id="authForm">
+        <label>Nom d'artiste ou de label</label>
+        <input type="text" id="authName" placeholder="Ex: Olsen TCHIBINDA" required>
+        <label>Adresse e-mail</label>
+        <input type="email" id="authEmail" placeholder="artiste@gar-music.com" required>
+        <label>Pays / Zone</label>
+        <select id="authCountry">
+          <option value="GA">Gabon (FCFA XAF)</option>
+          <option value="CM">Cameroun (FCFA XAF)</option>
+          <option value="SN">Sénégal (Wave · FCFA XOF)</option>
+          <option value="CI">Côte d'Ivoire (Wave · FCFA XOF)</option>
+          <option value="CD">RDC (Mobile Money)</option>
+          <option value="RW">Rwanda (MTN MoMo / Airtel)</option>
+        </select>
+        <button type="submit" class="btn primary full">Accéder à mon studio →</button>
+      </form>
+      <button id="demoLoginBtn" class="btn ghost full" style="margin-top:10px">⚡ Entrer en mode démo rapide</button>
+    </div>
+  </div>
+
+  <!-- APPLICATION PRINCIPALE -->
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo"><b>GAR</b> Kotan-Wanga</div>
+
+      <nav>
+        <button class="nav-btn active" data-section="dashboard">📊 Tableau de bord</button>
+        <button class="nav-btn" data-section="releases">🎵 Mes Sorties</button>
+        <button class="nav-btn" data-section="acp">⚖️ Droits ACP & Splits</button>
+        <button class="nav-btn" data-section="certification">🛡️ Certification SHA-256</button>
+        <button class="nav-btn" data-section="royalties">💸 Royalties & Wave</button>
+        <button class="nav-btn" data-section="analytics">📈 Analytics Pro</button>
+      </nav>
+
+      <div class="artist-card">
+        <div class="avatar" id="userAvatar">O</div>
+        <div class="artist-meta">
+          <strong id="userNameDisplay">Olsen TCHIBINDA</strong>
+          <small id="userCountryDisplay">Compte Pro · GA</small>
+        </div>
+        <button id="logoutBtn" title="Déconnexion" class="icon-btn">⎋</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- 1. TABLEAU DE BORD -->
+      <section id="dashboard" class="section active">
+        <div class="header-row">
+          <div>
+            <h1>Tableau de bord</h1>
+            <p class="muted">Vue globale de vos écoutes, revenus FCFA et répartition ACP.</p>
+          </div>
+          <button class="btn primary" onclick="playTrack(0)">▶ Lancer l'écoute en direct</button>
+        </div>
+
+        <div class="cards">
+          <div class="card">
+            <h3>Écoutes totales</h3>
+            <p class="big" id="totalStreams">18 450</p>
+            <small class="positive">+24.5% ce mois-ci</small>
+          </div>
+          <div class="card">
+            <h3>Revenus cumulés</h3>
+            <p class="big" id="monthlyRevenue">36 900 FCFA</p>
+            <small class="muted">Taux moyen : 2 FCFA / stream</small>
+          </div>
+          <div class="card">
+            <h3>Solde disponible</h3>
+            <p class="big positive" id="balance">24 500 FCFA</p>
+            <small class="muted">Prêt pour retrait Wave / MoMo</small>
+          </div>
+          <div class="card">
+            <h3>Œuvres certifiées</h3>
+            <p class="big" id="certCount">3</p>
+            <small class="gold">Empreintes SHA-256 actives</small>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Croissance des écoutes (7 derniers jours)</h3>
+            <div class="bar-chart" id="weeklyChart"></div>
+          </div>
+          <div class="card">
+            <h3>Répartition ACP par défaut</h3>
+            <div id="dashAcpSummary" class="acp-bars"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. MES SORTIES -->
+      <section id="releases" class="section">
+        <div class="header-row">
+          <div>
+            <h1>Mes Sorties & Catalogue</h1>
+            <p class="muted">Cliquez sur un titre pour l'écouter dans le lecteur bas de page.</p>
+          </div>
+          <button class="btn primary" id="openReleaseModalBtn">+ Nouvelle sortie</button>
+        </div>
+        <div class="releases-grid" id="releasesGrid"></div>
+      </section>
+
+      <!-- 3. GESTION DES DROITS ACP -->
+      <section id="acp" class="section">
+        <h1>Gestion des Droits ACP (Auteur · Compositeur · Producteur)</h1>
+        <p class="muted">Définissez légalement les parts de chaque ayant droit sur vos œuvres. La somme doit toujours égaler 100 %.</p>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Configurer la répartition ACP</h3>
+            <label>Œuvre concernée</label>
+            <select id="acpWorkSelect"></select>
+
+            <label>Part Auteur — Parolier (A) %</label>
+            <input type="number" id="acpA" value="40" min="0" max="100" oninput="previewAcp()">
+
+            <label>Part Compositeur — Mélodie / Beat (C) %</label>
+            <input type="number" id="acpC" value="35" min="0" max="100" oninput="previewAcp()">
+
+            <label>Part Producteur — Financement Master (P) %</label>
+            <input type="number" id="acpP" value="25" min="0" max="100" oninput="previewAcp()">
+
+            <p id="acpValidation" class="note ok">Total : 100 % (Valide)</p>
+            <button class="btn primary" style="margin-top:12px" onclick="saveAcpSplit()">Enregistrer le contrat ACP</button>
+          </div>
+
+          <div class="card">
+            <h3>Simulation des gains ACP sur votre solde (<span id="acpPoolLabel">24 500 FCFA</span>)</h3>
+            <div id="acpBreakdown" class="acp-breakdown"></div>
+            <div class="info-box">
+              <strong>Rappel juridique OAPI / BUGADA / SACEM :</strong><br>
+              • <b>Auteur (A)</b> : détient les droits sur le texte/paroles.<br>
+              • <b>Compositeur (C)</b> : détient les droits sur la musique/instrumentale.<br>
+              • <b>Producteur (P)</b> : détient les droits voisins sur l'enregistrement sonore (Master).
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. CERTIFICATION SHA-256 -->
+      <section id="certification" class="section">
+        <h1>Certification & Preuve d'Antériorité (SHA-256)</h1>
+        <p class="muted">Générez une empreinte cryptographique horodatée incluant vos parts ACP et un code ISRC.</p>
+
+        <div class="card form-card">
+          <form id="certForm">
+            <label>Titre de l'œuvre</label>
+            <input type="text" id="workTitle" placeholder="Ex: Chant du Fleuve Ogooué" required>
+
+            <label>Auteur(s) / Compositeur(s) / Producteur(s)</label>
+            <input type="text" id="workArtist" placeholder="Ex: Olsen TCHIBINDA (A:40% C:35% P:25%)" required>
+
+            <label>Fichier maître (WAV, MP3, PDF paroles)</label>
+            <input type="file" id="workFile">
+
+            <button type="submit" class="btn primary" style="margin-top:16px">🛡️ Générer le certificat SHA-256</button>
+          </form>
+        </div>
+        <div id="certList" style="margin-top:20px"></div>
+      </section>
+
+      <!-- 5. ROYALTIES & API WAVE -->
+      <section id="royalties" class="section">
+        <h1>Royalties & Paiements (API Wave & Mobile Money)</h1>
+        <div class="cards">
+          <div class="card">
+            <h3>Solde disponible</h3>
+            <p class="big positive" id="balanceRoyalties">24 500 FCFA</p>
+          </div>
+          <div class="card">
+            <h3>Statut Passerelle Wave</h3>
+            <p class="big" style="font-size:18px;color:#38bdf8">🌊 Wave Payout API Prête</p>
+            <small class="muted">Transfert instantané sans frais cachés</small>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Demander un retrait</h3>
+            <label>Méthode de paiement</label>
+            <select id="paymentMethod" onchange="toggleWaveBox()">
+              <option value="wave">🌊 Wave Mobile Money (API Directe)</option>
+              <option value="airtel">🔴 Airtel Money (Gabon, RDC, Congo, Rwanda)</option>
+              <option value="mtn">🟡 MTN Mobile Money (Cameroun, Congo, Rwanda)</option>
+              <option value="orange">🟠 Orange Money (Cameroun, Côte d'Ivoire, Mali)</option>
+              <option value="moov">🔵 Moov Money (Gabon, Bénin, Togo)</option>
+              <option value="bank">🏦 Virement Bancaire International</option>
+            </select>
+
+            <div id="waveEndpointBox" class="wave-panel">
+              <label>URL de votre Backend Wave (laisser vide pour simulation)</label>
+              <input type="text" id="waveApiUrl" placeholder="Ex: https://mon-backend.onrender.com/api/wave/payout">
+            </div>
+
+            <label>Numéro de téléphone (avec indicatif pays)</label>
+            <input type="tel" id="withdrawPhone" value="+250796144304" placeholder="+221 77 000 00 00">
+
+            <label>Montant à retirer (FCFA — min. 1 000 FCFA)</label>
+            <input type="number" id="withdrawAmount" placeholder="Ex: 10000">
+
+            <button class="btn primary full" id="withdrawBtn" style="margin-top:14px">💸 Envoyer le paiement</button>
+          </div>
+
+          <div class="card">
+            <h3>Historique des transactions</h3>
+            <ul id="withdrawHistory" class="history-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. ANALYTICS PRO -->
+      <section id="analytics" class="section">
+        <h1>Analytics Pro — Plateformes & Pays</h1>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Écoutes par plateforme de streaming</h3>
+            <div id="platformBars" class="acp-bars"></div>
+          </div>
+          <div class="card">
+            <h3>Top Pays Auditeurs</h3>
+            <div id="countryBars" class="acp-bars"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- LECTEUR AUDIO FIXE EN BAS STYLE SPOTIFY -->
+  <div class="player-bar">
+    <div class="pl-track">
+      <div class="pl-cover" id="plCover">🎵</div>
+      <div>
+        <strong id="plTitle">Danse du Rapide</strong>
+        <small id="plArtist">Olsen TCHIBINDA · ACP: 40/35/25</small>
+      </div>
+    </div>
+
+    <div class="pl-controls">
+      <div class="pl-buttons">
+        <button onclick="prevTrack()">⏮</button>
+        <button class="pl-play" id="plPlayBtn" onclick="togglePlay()">▶</button>
+        <button onclick="nextTrack()">⏭</button>
+      </div>
+      <div class="pl-timeline">
+        <span id="plTimeCur">0:00</span>
+        <input type="range" id="plSeek" min="0" max="100" value="0" oninput="seekAudio(this.value)">
+        <span id="plTimeDur">3:15</span>
+      </div>
+    </div>
+
+    <div class="pl-live">
+      <span id="plBadge" class="badge-live">● PRÊT (+2 FCFA/s)</span>
+    </div>
+  </div>
+
+  <!-- MODALE CERTIFICAT -->
+  <div id="certModal" class="modal hidden">
+    <div class="modal-content">
+      <span class="close" id="closeModal">&times;</span>
+      <div id="certContent"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
