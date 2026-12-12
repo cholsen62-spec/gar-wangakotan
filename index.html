@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>GAR · Kotan-Wanga — Global Artist Rights | Culture, Diffusion & Rémunération</title>
+  <meta name="theme-color" content="#060b12">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%2306201a'/%3E%3Ccircle cx='64' cy='64' r='44' fill='none' stroke='%23d4af37' stroke-width='6'/%3E%3Ctext x='64' y='74' text-anchor='middle' fill='%2310b981' font-family='sans-serif' font-weight='bold' font-size='34'%3EGAR%3C/text%3E%3C/svg%3E">
+  <style>
+    :root{--bg:#060b12;--bg2:#0a1220;--card:#0f1a2a;--bd:#1b2c42;--tx:#eef3f9;--sub:#90a2b8;--gold:#d4af37;--gold2:#f3d266;--go:#10b981;--go2:#059669;--err:#ef4444;--ok:#22c55e;--radius:14px;--font:system-ui,-apple-system,sans-serif}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:var(--font);background:var(--bg);color:var(--tx);line-height:1.55;min-height:100vh}
+    a{color:var(--go);text-decoration:none}img,video{max-width:100%;display:block}
+    button,input,select{font:inherit;color:inherit}
+    .w{width:min(1140px,94%);margin-inline:auto}
+    nav{position:sticky;top:0;z-index:60;background:rgba(6,11,18,.95);backdrop-filter:blur(14px);border-bottom:1px solid var(--bd)}
+    nav .w{display:flex;align-items:center;gap:4px;padding:10px 0;flex-wrap:wrap}
+    .logo{font-weight:800;font-size:1.05rem;margin-right:12px;display:flex;align-items:center;gap:8px}
+    .logo b{background:linear-gradient(135deg,var(--go),var(--gold));color:#04120c;padding:4px 9px;border-radius:7px;font-size:.8rem}
+    nav button{background:transparent;border:none;color:var(--sub);padding:7px 10px;border-radius:8px;cursor:pointer;font-size:.85rem;font-weight:600}
+    nav button:hover,nav button.on{background:rgba(16,185,129,.15);color:var(--go)}
+    .band{height:4px;background:repeating-linear-gradient(90deg,var(--go) 0 18px,var(--gold) 18px 36px,var(--bg2) 36px 44px)}
+    main{padding:26px 0 110px;min-height:65vh}
+    h1{font-size:clamp(1.6rem,4vw,2.45rem);line-height:1.18;margin-bottom:12px;font-weight:800}
+    h2{font-size:1.25rem;margin:24px 0 12px;font-weight:700}
+    h3{font-size:1.05rem;font-weight:650}
+    .sub{color:var(--sub);font-size:.94rem}.note{font-size:.82rem;color:var(--sub);margin-top:8px}
+    .note.ok{color:var(--ok)}.note.err{color:var(--err)}
+    .eyebrow{display:inline-block;font-size:.72rem;font-weight:750;letter-spacing:1.3px;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+    .card{background:var(--card);border:1px solid var(--bd);border-radius:var(--radius);padding:18px 20px;margin-bottom:14px}
+    .card.kpi{text-align:center}.card.kpi b{display:block;font-size:1.7rem;color:var(--go);font-weight:800}
+    .g{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(245px,1fr))}
+    .r2{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+    .r4{display:grid;gap:8px;grid-template-columns:repeat(4,1fr)}
+    @media(max-width:720px){.r2,.r4{grid-template-columns:1fr}}
+    label{display:block;font-size:.8rem;color:var(--sub);margin:10px 0 5px;font-weight:600}
+    input,select{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx);outline:none}
+    input:focus,select:focus{border-color:var(--go)}
+    .btn{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,var(--go2),var(--go));color:#fff;border:none;padding:10px 16px;border-radius:9px;font-weight:650;font-size:.9rem;cursor:pointer}
+    .btn.s{background:transparent;border:1px solid var(--bd);color:var(--tx)}
+    .btn.gold{background:linear-gradient(135deg,#b08d1e,var(--gold));color:#141000}
+    .pill{display:inline-block;padding:4px 11px;border-radius:999px;font-size:.77rem;font-weight:600;background:rgba(255,255,255,.05);color:var(--sub);margin:2px 4px 2px 0;border:1px solid var(--bd);cursor:pointer}
+    .pill.on{background:rgba(16,185,129,.18);color:var(--go);border-color:rgba(16,185,129,.4)}
+    .tag-trad{display:inline-block;background:rgba(212,175,55,.16);color:var(--gold2);border:1px solid rgba(212,175,55,.45);padding:2px 9px;border-radius:12px;font-size:.74rem;font-weight:700}
+    .tag-ind{display:inline-block;background:rgba(16,185,129,.15);color:var(--go);border:1px solid rgba(16,185,129,.4);padding:2px 9px;border-radius:12px;font-size:.74rem;font-weight:700}
+    .hero{text-align:center;padding:12px 0}.hero-banner{width:100%;max-height:230px;object-fit:cover;border-radius:16px;border:1px solid var(--gold);margin-bottom:16px}
+    .hero h1 span{background:linear-gradient(135deg,var(--go),var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .hero-btns{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+    .art{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin:12px 0 22px}
+    .art figure{margin:0;border-radius:14px;overflow:hidden;border:1px solid var(--bd);background:var(--card)}
+    .art img{width:100%;height:160px;object-fit:cover}.art figcaption{padding:10px 12px;font-size:.8rem;color:var(--sub)}.art figcaption b{display:block;color:var(--gold2);font-size:.9rem}
+    .thumb{width:48px;height:48px;border-radius:9px;object-fit:cover;border:1px solid var(--bd);flex-shrink:0}
+    .cover-card{width:100%;height:155px;object-fit:cover;border-radius:10px;margin-bottom:10px}
+    .tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.86rem;min-width:540px}
+    th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--bd)}th{color:var(--gold2);font-size:.75rem;text-transform:uppercase}
+    .cert{margin-top:10px;padding:11px;background:var(--bg2);border-radius:9px;font-family:monospace;font-size:.76rem;color:var(--sub);word-break:break-all;border:1px dashed var(--gold)}
+    .calc-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-top:14px}
+    .calc-box{background:var(--bg2);border:1px solid var(--bd);border-radius:10px;padding:12px}.calc-box b{display:block;font-size:1.15rem;color:var(--go);margin-top:4px}
+    #player{position:sticky;bottom:0;z-index:50;background:var(--card);border-top:2px solid var(--gold);padding:11px 16px;display:none}
+    .pl-wrap{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+    .m{padding:10px 14px;border-radius:11px;margin-bottom:8px;font-size:.9rem;max-width:92%}
+    .m.u{background:rgba(59,130,246,.16);margin-left:auto}.m.b{background:rgba(16,185,129,.12)}
+    .legal-box{background:rgba(212,175,55,.08);border-left:4px solid var(--gold);border-radius:0 12px 12px 0;padding:14px 18px;margin:14px 0}
+    footer{background:var(--bg2);border-top:1px solid var(--bd);padding:26px 0;font-size:.84rem;color:var(--sub)}
+  </style>
+</head>
+<body>
+  <nav><div class="w">
+    <span class="logo"><b>GAR</b>Kotan-Wanga</span>
+    <button data-v="home" class="on">Accueil</button>
+    <button data-v="play">GAR Play</button>
+    <button data-v="culture">GAR Culture</button>
+    <button data-v="protect">Protect</button>
+    <button data-v="royalties">Royalties & Pay</button>
+    <button data-v="boutique">Boutique (<span id="cart-badge">0</span>)</button>
+    <button data-v="academy">Academy</button>
+    <button data-v="gara">GARA IA</button>
+    <button data-v="admin">Admin</button>
+    <button data-v="compte" id="acc">Compte</button>
+  </div></nav>
+  <div class="band"></div>
+  <main class="w" id="app"></main>
+  <div id="player"></div>
+  <div class="band"></div>
+  <footer><div class="w">
+    <p><strong>GAR — Global Artist Rights · Kotan-Wanga (WANGAKOTAN)</strong> · Ngomo-Orivana Global · TCHIBINDA CHRISLAIN OLSEN (T.C.O)</p>
+    <p>Gisozi (after school belge), Kigali, Rwanda · <a href="mailto:cholsen62@gmail.com">cholsen62@gmail.com</a> · +250 796 144 304 · Instagram : @kryslainritch</p>
+  </div></footer>
+
+<script>
+var $=function(s){return document.querySelector(s)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function fmt(n,cur){if(cur==="USD")return "$"+(n/605).toFixed(2);if(cur==="EUR")return (n/655.957).toFixed(2)+" €";return Math.round(n).toLocaleString("fr-FR")+" FCFA"}
+function ls(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function lss(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var FALLBACK_IMG="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 260'%3E%3Crect width='400' height='260' fill='%230f1a2a'/%3E%3Ctext x='200' y='138' text-anchor='middle' fill='%2310b981' font-family='sans-serif' font-weight='bold' font-size='22'%3EGAR CULTURE%3C/text%3E%3C/svg%3E";
+
+var SEED=[
+  {id:"d0",title:"Danse du rapide & Percussions",artist:"Mira N.",discipline:"Musique & audio",region:"Gabon · Afrique centrale",community:"Création inspirée Ndjembe",culturalStatus:"inspiree_tradition",license:"commerciale",s:{a:40,b:30,p:20,c:10},dur:212,cert:"GAR-2026-001",sha:"sha256-demo-track1",cover:"https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=600&q=80",demo:1},
+  {id:"d1",title:"Chant initiatique Bwiti & Harpe Ngombi",artist:"Communauté Tsogho / Mitsogo",discipline:"Patrimoine & Tradition",region:"Ngounié · Gabon · Afrique",community:"Communauté dépositaire Tsogho",culturalStatus:"tradition_communautaire",license:"autorisation_requise",s:{a:0,b:0,p:0,c:100},dur:198,cert:"GAR-CULT-002",sha:"sha256-demo-track2",cover:"https://images.unsplash.com/photo-1523821741446-edb2b68bb7a0?auto=format&fit=crop&w=600&q=80",demo:1},
+  {id:"d2",title:"Libreville la nuit (Live Session)",artist:"Ayla M.",discipline:"Scène & spectacle",region:"Estuaire · Gabon · Afrique",community:"Création contemporaine",culturalStatus:"individuelle",license:"commerciale",s:{a:40,b:30,p:30,c:0},dur:240,cert:"GAR-2026-003",sha:"sha256-demo-track3",cover:"https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=600&q=80",demo:1},
+  {id:"d3",title:"Tissage Raphia, Masques & Motifs Royaux",artist:"Atelier Collectif Kasaï",discipline:"Arts visuels",region:"Afrique centrale",community:"Artisans Kuba & Fang",culturalStatus:"collective",license:"commerciale",s:{a:30,b:20,p:20,c:30},dur:265,cert:"GAR-CULT-004",sha:"sha256-demo-track4",cover:"https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?auto=format&fit=crop&w=600&q=80",demo:1},
+  {id:"d4",title:"Rythme Gwoka & Tambour Ka",artist:"Collectif Karukera",discipline:"Patrimoine & Tradition",region:"Guadeloupe · Caraïbes",community:"Patrimoine Créole",culturalStatus:"tradition_communautaire",license:"libre_consultation",s:{a:0,b:0,p:0,c:100},dur:189,cert:"GAR-CULT-005",sha:"sha256-demo-track5",cover:"https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=600&q=80",demo:1}
+];
+
+var WORLD_CULTURES=[
+  {img:"https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?auto=format&fit=crop&w=600&q=80",title:"Masques & Sculptures Sacrées",region:"Gabon & Afrique centrale",desc:"Patrimoine sculptural Fang, Punu et Kota — protégé en tant qu'expression culturelle."},
+  {img:"https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=600&q=80",title:"Tambours, Mvett & Chants Oraux",region:"Afrique de l'Ouest & Centrale",desc:"Transmission musicale des griots, conteurs et maîtres du Mvett."},
+  {img:"https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?auto=format&fit=crop&w=600&q=80",title:"Carnavals, Gwoka & Rythmes Créoles",region:"Caraïbes & Antilles",desc:"Danses, costumes et percussions hérités des traditions caribéennes."},
+  {img:"https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&w=600&q=80",title:"Textiles & Arts Autochtones",region:"Amériques (Andes & Amazonie)",desc:"Tissages géométriques, poteries et traditions orales communautaires."},
+  {img:"https://images.unsplash.com/photo-1528360983277-13d401cdc186?auto=format&fit=crop&w=600&q=80",title:"Calligraphie, Estampes & Arts Asiatiques",region:"Asie",desc:"Arts graphiques traditionnels, instruments à cordes et théâtre classique."},
+  {img:"https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80",title:"Tapa, Tatouages & Arts Insulaires",region:"Océanie & Pacifique",desc:"Écorces battues tapa, sculptures maories et chants maritimes."}
+];
+
+var EBOOKS=[
+  {id:1,title:"Maîtriser l'IA Générative au Quotidien",cat:"Tech & IA",price:14.99,desc:"Prompts avancés et automatisation."},
+  {id:2,title:"Lancer son Business Digital en Afrique",cat:"Business & Droits",price:19.99,desc:"Monétisation et paiements internationaux."},
+  {id:3,title:"Guide du Développeur Web Moderne",cat:"Tech & IA",price:16.50,desc:"HTML, CSS, JS et applications PWA."},
+  {id:4,title:"Système de Productivité Ultime",cat:"Productivité",price:12.00,desc:"Organisation et gestion du temps."},
+  {id:5,title:"Créer et Vendre ses Produits Numériques",cat:"Business & Droits",price:17.99,desc:"De l'idée au catalogue rentable."},
+  {id:6,title:"Cybersécurité & Protection des Données",cat:"Tech & IA",price:15.00,desc:"Sécuriser ses œuvres et comptes."},
+  {id:7,title:"Personal Branding & Influence",cat:"Business & Droits",price:14.50,desc:"Marque personnelle et partenariats."},
+  {id:8,title:"L'Art de l'Écriture Persuasive",cat:"Business & Droits",price:13.99,desc:"Copywriting qui convertit."},
+  {id:9,title:"Focus & Discipline",cat:"Productivité",price:11.50,desc:"Exécution constante."}
+];
+
+var CULTURAL_LABELS={
+  individuelle:["Création individuelle","tag-ind"],
+  collective:["Œuvre collective","tag-ind"],
+  inspiree_tradition:["Inspirée d'une tradition","tag-trad"],
+  tradition_communautaire:["Expression Culturelle Traditionnelle (ECT)","tag-trad"]
+};
+
+var W=ls("gar_w",null)||SEED,P=ls("gar_p",[]),U=ls("gar_u",null),CART=ls("gar_cart",[]),WALLET=ls("gar_wallet",{balance:0,history:[]});
+var view="home",playFilter="Tous",cultureRegion="Toutes",LOCAL_URLS={};
+
+var AU={
+  el:new Audio(),ctx:null,timer:null,synthTimer:null,cur:null,playing:false,secListened:0,
+  start:function(w){
+    if(this.cur&&this.cur.id!==w.id)this.flushLog();
+    this.stopSynth();this.el.pause();this.cur=w;this.secListened=0;this.playing=true;
+    var src=LOCAL_URLS[w.id]||null;
+    if(src){this.el.src=src;this.el.play().catch(function(){AU.startSynth(w)})}else this.startSynth(w);
+    this.startTimer();this.render();
+  },
+  toggle:function(){
+    if(!this.cur)return;
+    if(this.playing){this.el.pause();this.stopSynth();clearInterval(this.timer);this.playing=false;this.flushLog()}
+    else{if(this.el.getAttribute("src"))this.el.play().catch(function(){});else this.startSynth(this.cur);this.playing=true;this.startTimer()}
+    this.render();
+  },
+  startTimer:function(){
+    clearInterval(this.timer);var self=this;
+    this.timer=setInterval(function(){if(!self.playing)return;self.secListened++;var tm=$("#pl-time");if(tm)tm.textContent="Diffusé : "+self.secListened+"s"},1000);
+  },
+  startSynth:function(w){
+    try{var AC=window.AudioContext||window.webkitAudioContext;if(!this.ctx)this.ctx=new AC();if(this.ctx.state==="suspended")this.ctx.resume();
+    var notes=[261.63,293.66,329.63,392,440,523.25],step=0,self=this;
+    this.synthTimer=setInterval(function(){if(!self.playing)return;var osc=self.ctx.createOscillator(),g=self.ctx.createGain();osc.type="triangle";osc.frequency.value=notes[(step+w.title.length)%notes.length];g.gain.setValueAtTime(.05,self.ctx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,self.ctx.currentTime+.3);osc.connect(g);g.connect(self.ctx.destination);osc.start();osc.stop(self.ctx.currentTime+.32);step++},400)}catch(e){}
+  },
+  stopSynth:function(){if(this.synthTimer){clearInterval(this.synthTimer);this.synthTimer=null}},
+  flushLog:function(){
+    if(!this.cur||this.secListened<1)return;var sec=this.secListened,w=this.cur;this.secListened=0;
+    P.unshift({w:w.id,sec:sec,at:new Date().toISOString(),venue:U?U.name:"Public"});lss("gar_p",P);
+    WALLET.balance+=sec*2;WALLET.history.unshift({at:new Date().toISOString(),type:"diffusion",amount:sec*2,work:w.title});lss("gar_wallet",WALLET);
+  },
+  render:function(){
+    var pl=$("#player");if(!this.cur){pl.style.display="none";return}pl.style.display="block";
+    pl.innerHTML='<div class="pl-wrap"><img src="'+esc(this.cur.cover||FALLBACK_IMG)+'" onerror="this.src=FALLBACK_IMG" class="thumb"><div style="flex:1"><b style="color:var(--gold2)">'+esc(this.cur.title)+'</b><br><span class="sub">'+esc(this.cur.artist)+'</span></div><button class="btn" onclick="AU.toggle()">'+(this.playing?"⏸ Pause":"▶ Reprendre")+'</button><span id="pl-time" class="note" style="margin:0">Diffusé : '+this.secListened+'s</span></div>';
+  }
+};
+
+async function sha(buf){var d=await crypto.subtle.digest("SHA-256",buf);return[].map.call(new Uint8Array(d),function(x){return x.toString(16).padStart(2,"0")}).join("")}
+function byId(id){return W.filter(function(w){return w.id===id})[0]}
+
+var V={
+  home:function(){
+    return '<div class="hero"><img src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1200&q=80" onerror="this.style.display=\'none\'" class="hero-banner"><span class="eyebrow">GABON · AFRIQUE · CARAÏBES · AMÉRIQUES · PACIFIQUE · MONDE</span><h1>La création mérite des <span>droits</span>. Le patrimoine mérite <span>respect</span>.</h1><p class="sub">Plateforme publique ouverte : écoutez et découvrez les créations du monde sans inscription obligatoire, protégez les expressions culturelles traditionnelles et calculez chaque revenu en toute transparence.</p><div class="hero-btns"><button class="btn" data-v="play">▶ Explorer GAR Play</button><button class="btn gold" data-v="protect">🛡️ Protéger une œuvre</button><button class="btn s" data-v="culture">🌍 GAR Culture</button></div></div><h2>La mémoire culturelle des régions du monde</h2><div class="art">'+WORLD_CULTURES.map(function(c){return '<figure><img src="'+esc(c.img)+'" onerror="this.src=FALLBACK_IMG" loading="lazy"><figcaption><b>'+esc(c.title)+'</b><span style="color:var(--go)">'+esc(c.region)+'</span><br>'+esc(c.desc)+'</figcaption></figure>'}).join("")+'</div><div class="legal-box"><b>Cadre juridique :</b> GAR · Kotan-Wanga est une infrastructure technologique privée, non affiliée au BUGADA. Les certificats SHA-256 constituent des preuves techniques d’antériorité complémentaires.</div>';
+  },
+  play:function(){
+    return '<span class="eyebrow">ACCÈS PUBLIC OUVERT</span><h1>GAR Play — Diffusion & Découverte</h1><p class="sub">Écoutez librement sans créer de compte. Chaque seconde est enregistrée pour la répartition.</p><br><div class="card tw"><table><thead><tr><th>Œuvre</th><th>Créateur</th><th>Statut</th><th>Action</th></tr></thead><tbody>'+W.map(function(w){var st=CULTURAL_LABELS[w.culturalStatus]||CULTURAL_LABELS.individuelle;return '<tr><td><div style="display:flex;align-items:center;gap:10px"><img src="'+esc(w.cover||FALLBACK_IMG)+'" onerror="this.src=FALLBACK_IMG" class="thumb"><div><b>'+esc(w.title)+'</b><br><span class="note">'+esc(w.region||"")+'</span></div></div></td><td>'+esc(w.artist)+'</td><td><span class="'+st[1]+'">'+st[0]+'</span></td><td><button class="btn" data-p="'+esc(w.id)+'">▶ Écouter</button></td></tr>'}).join("")+'</tbody></table></div>';
+  },
+  culture:function(){
+    var regs=["Toutes","Afrique","Caraïbes","Amériques","Océanie","Asie"];
+    var items=W.filter(function(w){return cultureRegion==="Toutes"||(w.region&&w.region.indexOf(cultureRegion)>-1)});
+    return '<span class="eyebrow">PATRIMOINE MONDIAL</span><h1>GAR Culture — Mémoire Culturelle</h1><div class="legal-box">🛡️ <b>Protection anti-appropriation :</b> Les expressions culturelles traditionnelles (ECT) attribuent 100 % des droits à la communauté dépositaire.</div><div style="margin:12px 0">'+regs.map(function(r){return '<button class="pill'+(r===cultureRegion?" on":"")+'" data-cr="'+esc(r)+'">'+esc(r)+'</button>'}).join("")+'</div><div class="g">'+items.map(function(w){var st=CULTURAL_LABELS[w.culturalStatus]||CULTURAL_LABELS.individuelle;return '<div class="card"><img src="'+esc(w.cover||FALLBACK_IMG)+'" onerror="this.src=FALLBACK_IMG" class="cover-card"><span class="'+st[1]+'">'+st[0]+'</span><h3 style="margin-top:8px">'+esc(w.title)+'</h3><p class="sub">'+esc(w.region||"")+' · '+esc(w.community||w.artist)+'</p><br><button class="btn s" data-p="'+esc(w.id)+'">▶ Écouter</button></div>'}).join("")+'</div>';
+  },
+  protect:function(){
+    if(!U)return '<div class="card"><p>Connecte-toi pour déposer une œuvre et générer un certificat SHA-256.</p><br><button class="btn" data-v="compte">Créer un compte</button></div>';
+    var mine=W.filter(function(w){return !w.demo});
+    return '<h1>GAR Protect — Certification SHA-256</h1><div class="card"><div class="r2"><div><label>Titre de l’œuvre</label><input id="t"></div><div><label>Discipline</label><select id="disc"><option>Musique & audio</option><option>Arts visuels</option><option>Scène & spectacle</option><option>Livre & écriture</option><option>Patrimoine & Tradition</option></select></div></div><div class="r2"><div><label>Statut culturel</label><select id="cstat" onchange="if(this.value===\'tradition_communautaire\'){$(\'#sa\').value=0;$(\'#sbt\').value=0;$(\'#sp\').value=0;$(\'#sc\').value=100}"><option value="individuelle">Création individuelle</option><option value="collective">Œuvre collective</option><option value="inspiree_tradition">Inspirée d’une tradition</option><option value="tradition_communautaire">Expression Culturelle Traditionnelle (100% Communauté)</option></select></div><div><label>Région / Pays</label><input id="reg" value="Gabon · Afrique"></div></div><label>Smart Split (%) : Créateur · Coauteur · Parolier · Communauté</label><div class="r4"><input type="number" id="sa" value="40"><input type="number" id="sbt" value="30"><input type="number" id="sp" value="20"><input type="number" id="sc" value="10"></div><label>Fichier (Audio, Vidéo, Image, PDF)</label><input type="file" id="f"><br><button class="btn" data-a="dep">Certifier l’œuvre (SHA-256)</button><p class="note" id="msg"></p></div>'+mine.map(function(w){return '<div class="card"><b>'+esc(w.title)+'</b><div class="cert">N° '+esc(w.cert)+'<br>SHA-256 : '+esc(w.sha)+'</div></div>'}).join("");
+  },
+  royalties:function(){
+    return '<h1>GAR Royalties & Pay</h1><div class="card"><h3>Calculatrice multi-devises</h3><div class="r2"><div><label>Revenus bruts (FCFA)</label><input type="number" id="r-gross" value="100000" oninput="calcRoyalties()"></div><div><label>Devise</label><select id="r-cur" onchange="calcRoyalties()"><option value="FCFA">FCFA</option><option value="EUR">EUR (€)</option><option value="USD">USD ($)</option></select></div></div><label>Parts (%) : Auteur · Compositeur · Producteur · Interprète</label><div class="r4"><input type="number" id="r-a" value="30" oninput="calcRoyalties()"><input type="number" id="r-b" value="30" oninput="calcRoyalties()"><input type="number" id="r-p" value="20" oninput="calcRoyalties()"><input type="number" id="r-c" value="20" oninput="calcRoyalties()"></div><div id="royalty-out" class="calc-grid"></div></div><div class="card kpi"><b>'+fmt(WALLET.balance,"FCFA")+'</b><span>Solde estimé (écoutes locales)</span></div>';
+  },
+  boutique:function(){
+    return '<h1>Boutique TCO Digital Hub</h1><div class="g">'+EBOOKS.map(function(b){return '<div class="card"><span class="pill">'+esc(b.cat)+'</span><h3 style="margin-top:8px">'+esc(b.title)+'</h3><p class="sub">'+esc(b.desc)+'</p><br><b>'+b.price.toFixed(2)+' €</b> <button class="btn s" data-add="'+b.id+'">+ Panier</button></div>'}).join("")+'</div>';
+  },
+  academy:function(){
+    return '<h1>GAR Academy — Formation Gratuite</h1><div class="g"><div class="card"><h3>1. Droit d’auteur vs Droits voisins</h3><p class="sub">Auteur (paroles), compositeur (mélodie), producteur (master), interprète (voix/instrument).</p></div><div class="card"><h3>2. Smart Splits</h3><p class="sub">Fixez les pourcentages avant toute diffusion pour éviter les litiges.</p></div><div class="card"><h3>3. Patrimoines Traditionnels</h3><p class="sub">Protégez les chants et danses communautaires contre l’appropriation privée.</p></div></div>';
+  },
+  gara:function(){
+    return '<h1>GARA — Assistant Intelligent</h1><div class="card"><div id="chat" style="height:220px;overflow:auto;margin-bottom:10px"></div><div style="display:flex;gap:8px"><input id="q" placeholder="Posez une question sur les droits d’auteur..."><button class="btn" data-a="ask">Demander</button></div></div>';
+  },
+  admin:function(){
+    return '<h1>Administration & Audit</h1><div class="g"><div class="card kpi"><b>'+P.length+'</b><span>Diffusions</span></div><div class="card kpi"><b>'+W.length+'</b><span>Œuvres</span></div></div>';
+  },
+  compte:function(){
+    if(U)return '<div class="card"><h2>'+esc(U.name)+'</h2><p>'+esc(U.email)+'</p><br><button class="btn s" data-a="out">Déconnexion</button></div>';
+    return '<div class="card"><h2>Compte Créateur</h2><label>Nom d’artiste</label><input id="n"><label>E-mail</label><input id="e"><label>Mot de passe</label><input id="pw" type="password"><br><br><button class="btn" data-a="up">Créer mon compte</button></div>';
+  }
+};
+
+function calcRoyalties(){
+  var out=$("#royalty-out");if(!out)return;var g=+$("#r-gross").value||0,c=$("#r-cur").value||"FCFA",pa=+$("#r-a").value||0,pb=+$("#r-b").value||0,pp=+$("#r-p").value||0,pc=+$("#r-c").value||0;
+  if(pa+pb+pp+pc!==100){out.innerHTML='<p class="note err">Le total doit faire 100 %.</p>';return}
+  var net=g*0.85;
+  out.innerHTML='<div class="calc-box"><span>Net (après 15%)</span><b>'+fmt(net,c)+'</b></div><div class="calc-box"><span>Auteur</span><b>'+fmt(net*pa/100,c)+'</b></div><div class="calc-box"><span>Compositeur</span><b>'+fmt(net*pb/100,c)+'</b></div><div class="calc-box"><span>Producteur</span><b>'+fmt(net*pp/100,c)+'</b></div><div class="calc-box"><span>Interprète</span><b>'+fmt(net*pc/100,c)+'</b></div>';
+}
+
+function go(v){
+  view=v;$("#app").innerHTML=V[v]?V[v]():V.home();
+  document.querySelectorAll("nav button[data-v]").forEach(function(b){b.className=b.dataset.v===v?"on":""});
+  $("#acc").textContent=U?U.name:"Compte";$("#cart-badge").textContent=CART.length;
+  if(v==="royalties")calcRoyalties();
+  if(v==="gara"){var d=document.createElement("div");d.className="m b";d.textContent="Mbote ! Je suis GARA. Pose-moi une question sur le dépôt d’œuvre, le partage des droits ou le BUGADA.";$("#chat").appendChild(d)}
+}
+
+document.addEventListener("click",async function(e){
+  var t=e.target.closest("[data-v],[data-a],[data-cr],[data-p],[data-add]");if(!t)return;var d=t.dataset;
+  if(d.v)return go(d.v);
+  if(d.cr){cultureRegion=d.cr;return go("culture")}
+  if(d.p){var w=byId(d.p);if(w)AU.start(w);return}
+  if(d.add){CART.push(+d.add);lss("gar_cart",CART);return go("boutique")}
+  if(d.a==="up"){U={name:$("#n").value||"Artiste",email:$("#e").value};lss("gar_u",U);return go("protect")}
+  if(d.a==="out"){U=null;lss("gar_u",null);return go("home")}
+  if(d.a==="ask"){var q=$("#q").value;if(!q)return;var u=document.createElement("div");u.className="m u";u.textContent=q;$("#chat").appendChild(u);var b=document.createElement("div");b.className="m b";b.textContent="Pour protéger votre création, ouvrez « Protect », téléversez votre fichier et déclarez les parts de chaque collaborateur. GAR génère une preuve SHA-256 complémentaire au BUGADA.";$("#chat").appendChild(b);$("#q").value=""}
+  if(d.a==="dep"){
+    var f=$("#f").files[0],ti=$("#t").value.trim();if(!ti||!f)return;
+    var h=await sha(await f.arrayBuffer()),id="l"+Date.now();
+    LOCAL_URLS[id]=URL.createObjectURL(f);
+    W.unshift({id:id,title:ti,artist:U.name,discipline:$("#disc").value,region:$("#reg").value,culturalStatus:$("#cstat").value,s:{a:+$("#sa").value,b:+$("#sbt").value,p:+$("#sp").value,c:+$("#sc").value},dur:180,cert:"GAR-"+h.slice(0,10).toUpperCase(),sha:h,cover:FALLBACK_IMG});
+    lss("gar_w",W);go("protect");
+  }
+});
+go("home");
+</script>
+</body>
+</html>
