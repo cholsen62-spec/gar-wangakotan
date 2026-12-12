@@ -1,0 +1,10 @@
+{
+  "name": "GAR · Kotan-Wanga (Global Artist Rights)",
+  "short_name": "GAR Kotan-Wanga",
+  "description": "Plateforme culturelle et créative mondiale : protection SHA-256, GAR Play, GAR Culture et calcul des droits.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#060b12",
+  "theme_color": "#060b12"
+}
