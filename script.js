@@ -445,3 +445,9 @@ $('#assistInput').onkeydown = e => { if (e.key === 'Enter') $('#assistSendBtn').
 restoreFromDB();
 updateRoyalties();
 renderAll();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
