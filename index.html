@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GAR WANGAKOTAN — Streaming, Musique & Studio</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">GAR<span>✦</span>WANGAKOTAN</div>
+    <nav class="nav">
+      <button class="nav-btn active" data-tab="home">Accueil</button>
+      <button class="nav-btn" data-tab="cinema">Cinéma & Animes</button>
+      <button class="nav-btn" data-tab="music">Musique & Clips</button>
+      <button class="nav-btn" data-tab="studio">Studio & Upload Cloud</button>
+      <button class="nav-btn" data-tab="account">Compte & Pass</button>
+    </nav>
+    <div class="row">
+      <input type="search" id="searchBox" placeholder="Rechercher..." />
+      <span class="pill-badge" id="headerPlan">Pass Gratuit</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ACCUEIL -->
+    <section id="tab-home" class="tab-view">
+      <div class="hero" style="--bg: url('IMG_1894.jpeg')">
+        <div class="hero-content">
+          <span class="tag">STREAMING · MUSIQUE · STUDIO CLOUD</span>
+          <h1>GAR Wangakotan</h1>
+          <p>Plateforme officielle avec comptes sécurisés, stockage cloud Supabase, empreintes SHA-256 et abonnements Pass Wangakotan+.</p>
+          <div class="row">
+            <button class="btn primary" id="heroLaunch">▶ Lancer la vidéo</button>
+            <button class="btn" data-tab="studio">+ Publier sur le Cloud</button>
+            <button class="btn" data-tab="account">Pass Wangakotan+</button>
+          </div>
+        </div>
+      </div>
+
+      <h2>Catalogue Vidéo & Clips</h2>
+      <div class="grid-cards" id="homeCards"></div>
+
+      <h2 style="margin-top:28px">Galerie Live & Ambiances</h2>
+      <div class="grid-gallery" id="galleryGrid"></div>
+    </section>
+
+    <!-- CINÉMA & ANIMES -->
+    <section id="tab-cinema" class="tab-view" hidden>
+      <div class="head-row">
+        <h2>Cinéma, Séries & Animes</h2>
+        <label class="btn" style="cursor:pointer">
+          Lire un fichier local
+          <input type="file" id="videoUpload" accept="video/*" hidden />
+        </label>
+      </div>
+      <div class="player-box">
+        <video id="videoPlayer" controls playsinline hidden></video>
+        <canvas id="clipCanvas" width="900" height="420"></canvas>
+      </div>
+      <div class="grid-cards" id="cinemaCards" style="margin-top:20px"></div>
+    </section>
+
+    <!-- MUSIQUE & CLIPS -->
+    <section id="tab-music" class="tab-view" hidden>
+      <h2>Musique & Titres Cloud</h2>
+      <div class="list-tracks" id="musicList"></div>
+    </section>
+
+    <!-- STUDIO & UPLOAD SUPABASE STORAGE -->
+    <section id="tab-studio" class="tab-view" hidden>
+      <h2>Studio & Publication Cloud (Supabase Storage)</h2>
+      <div class="two-col">
+        <form class="card-panel" id="cloudUploadForm">
+          <h3>Publier un Audio ou une Vidéo en ligne</h3>
+          <p class="muted">Connexion requise. Le fichier est envoyé dans Supabase Storage et visible par tous les utilisateurs.</p>
+          <input type="text" id="upTitle" placeholder="Titre de l'œuvre" required />
+          <input type="text" id="upArtist" placeholder="Nom d'artiste" value="Olsen TCHIBINDA" style="margin-top:10px" required />
+          <select id="upCategory" style="margin-top:10px">
+            <option value="Musique">Musique</option>
+            <option value="Cinéma">Cinéma / Clip</option>
+            <option value="Anime">Anime</option>
+          </select>
+          <label class="row" style="margin-top:10px;font-size:13px">
+            <input type="checkbox" id="upPremium" style="width:auto" /> Réservé aux abonnés Pass Wangakotan+
+          </label>
+          <input type="file" id="upFile" accept="audio/*,video/*" style="margin-top:10px" required />
+          <button class="btn primary" type="submit" id="upSubmitBtn" style="margin-top:12px">☁ Publier & Certifier SHA-256</button>
+          <div id="upResult" class="proof" style="margin-top:12px">En attente de publication…</div>
+        </form>
+
+        <div class="card-panel">
+          <h3>Générateur de Clip Visuel</h3>
+          <input type="text" id="clipTitle" value="GAR Night Live" />
+          <input type="file" id="imgUpload" accept="image/*" style="margin-top:10px" />
+          <button class="btn primary" id="makeClipBtn" style="margin-top:12px">🎬 Générer & Lancer le Clip</button>
+
+          <hr style="border-color:rgba(255,255,255,0.08);margin:18px 0" />
+          <div class="head-row">
+            <h3>Beatmaker (112 BPM)</h3>
+            <button class="btn primary" id="beatToggle">▶ Lecture</button>
+          </div>
+          <div id="beatGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPTE RÉEL, ABONNEMENT STRIPE & CONFIG -->
+    <section id="tab-account" class="tab-view" hidden>
+      <h2>Mon Compte, Pass & Configuration</h2>
+      <div class="two-col">
+        <div class="card-panel">
+          <h3>Authentification Supabase</h3>
+          <div id="loggedOutBox">
+            <input type="text" id="authName" placeholder="Nom d'affichage / Artiste (pour inscription)" />
+            <input type="email" id="authEmail" placeholder="E-mail" style="margin-top:10px" />
+            <input type="password" id="authPass" placeholder="Mot de passe (6 caractères min.)" style="margin-top:10px" />
+            <div class="row" style="margin-top:12px">
+              <button class="btn primary" id="btnSignIn">Se connecter</button>
+              <button class="btn" id="btnSignUp">Créer un compte</button>
+            </div>
+          </div>
+
+          <div id="loggedInBox" hidden>
+            <p>Connecté : <strong id="userEmailLabel"></strong></p>
+            <p>Formule active : <strong id="userPlanLabel">free</strong></p>
+            <button class="btn" id="btnSignOut">Se déconnecter</button>
+          </div>
+          <p id="authMsg" class="muted" style="margin-top:10px"></p>
+        </div>
+
+        <div class="card-panel">
+          <h3>Pass Wangakotan+ (Paiement Stripe)</h3>
+          <p class="muted">Débloque l'accès aux contenus premium et à la publication créateur.</p>
+          <div class="row" style="margin-top:12px">
+            <button class="btn primary" data-checkout="plus">Souscrire Pass Wangakotan+</button>
+            <button class="btn" data-checkout="creator">Souscrire Pass Créateur</button>
+          </div>
+          <p id="payMsg" class="muted" style="margin-top:10px"></p>
+        </div>
+      </div>
+
+      <div class="card-panel" style="margin-top:16px">
+        <h3>Connexion au projet Supabase</h3>
+        <p class="muted">Renseigne l'URL et la clé publique (Anon Key) de ton projet Supabase (ou définis-les directement en haut de <code>script.js</code>).</p>
+        <div class="two-col">
+          <input type="url" id="sbUrlInput" placeholder="https://VOTRE-PROJET.supabase.co" />
+          <input type="text" id="sbKeyInput" placeholder="Votre clé publique anon (eyJ...)" />
+        </div>
+        <button class="btn primary" id="saveSbCfg" style="margin-top:12px">Enregistrer & Connecter</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="dock">
+    <div>
+      <strong id="nowTitle">Symphonie des Continents</strong>
+      <div id="nowArtist" class="muted">Olsen TCHIBINDA</div>
+    </div>
+    <div class="row">
+      <button class="btn" id="prevBtn">⏮</button>
+      <button class="btn primary" id="playBtn">▶</button>
+      <button class="btn" id="nextBtn">⏭</button>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
