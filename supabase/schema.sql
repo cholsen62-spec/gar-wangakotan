@@ -1,61 +1,47 @@
+-- Schéma PostgreSQL / Supabase pour GAR — Global Artist Rights · Ngomo
+create extension if not exists "pgcrypto";
+
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
-  display_name text,
-  role text not null default 'artiste' check (role in ('artiste','commerce','admin')),
-  created_at timestamptz default now()
+  artist_name text not null,
+  country text default 'Gabon',
+  payout_channel text,
+  payout_account text,
+  created_at timestamptz not null default now()
 );
 
 create table if not exists public.works (
   id uuid primary key default gen_random_uuid(),
-  owner uuid references auth.users(id) on delete set null,
+  owner_id uuid not null references public.profiles(id) on delete cascade,
   title text not null,
-  artist_name text,
-  discipline text default 'Musique & audio',
-  origin_region text default 'Gabon · Afrique centrale',
-  community text,
-  cultural_status text not null default 'individuelle'
-    check (cultural_status in ('individuelle','collective','inspiree_tradition','tradition_communautaire')),
-  license_type text default 'commerciale',
-  splits jsonb not null default '{"a":40,"b":30,"p":20,"c":10}',
-  duration int default 180,
-  sha256 text not null,
-  certificate_no text unique not null,
-  file_path text,
-  is_public boolean default true,
-  created_at timestamptz default now()
+  artist_display text not null,
+  genre text not null default 'Afro-Soul',
+  audio_storage_path text not null,
+  sha256_hash text not null unique,
+  certificate_code text not null unique,
+  server_timestamp timestamptz not null default now(),
+  status text not null default 'published' check (status in ('draft', 'published', 'archived'))
+);
+
+create table if not exists public.work_splits (
+  id uuid primary key default gen_random_uuid(),
+  work_id uuid not null references public.works(id) on delete cascade,
+  role text not null check (role in ('author', 'composer', 'producer')),
+  user_id uuid references public.profiles(id),
+  percentage numeric(5,2) not null check (percentage >= 0 and percentage <= 100)
 );
 
 create table if not exists public.plays (
   id bigint generated always as identity primary key,
-  work_id uuid references public.works(id) on delete cascade,
-  venue uuid references auth.users(id),
-  venue_name text default 'Visiteur public',
-  seconds int not null check (seconds between 1 and 600),
-  played_at timestamptz default now()
+  work_id uuid not null references public.works(id) on delete cascade,
+  country_code text,
+  created_at timestamptz not null default now()
 );
 
-create or replace function public.is_admin() returns boolean language sql security definer set search_path=public as
-$$ select exists(select 1 from profiles where id=auth.uid() and role='admin') $$;
+alter table public.profiles enable row level security;
+alter table public.works enable row level security;
+alter table public.work_splits enable row level security;
+alter table public.plays enable row level security;
 
-create or replace function public.handle_new_user() returns trigger language plpgsql security definer set search_path=public as $$
-begin
-  insert into profiles(id,display_name,role) values (
-    new.id, new.raw_user_meta_data->>'name',
-    case when new.raw_user_meta_data->>'role' in ('artiste','commerce') then new.raw_user_meta_data->>'role' else 'artiste' end
-  );
-  return new;
-end $$;
-
-drop trigger if exists on_auth_user_created on auth.users;
-create trigger on_auth_user_created after insert on auth.users for each row execute function public.handle_new_user();
-
-alter table profiles enable row level security;
-alter table works enable row level security;
-alter table plays enable row level security;
-
-create policy "catalogue public: lecture ouverte" on works for select using (is_public = true or owner = auth.uid() or is_admin());
-create policy "œuvres: dépôt connecté" on works for insert to authenticated with check (owner = auth.uid());
-create policy "œuvres: modif propriétaire ou admin" on works for update using (owner = auth.uid() or is_admin());
-create policy "profil: lecture soi-même ou admin" on profiles for select using (id = auth.uid() or is_admin());
-create policy "écoutes: insertion publique" on plays for insert with check (true);
-create policy "écoutes: lecture ouverte" on plays for select using (true);
+create policy "Lecture publique des œuvres" on public.works for select using (status = 'published' or auth.uid() = owner_id);
+create policy "Gestion par le propriétaire" on public.works for all using (auth.uid() = owner_id);
