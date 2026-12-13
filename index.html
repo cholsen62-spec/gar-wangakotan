@@ -3,464 +3,360 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0d0c12" />
-  <title>GAR UNIVERSE — Streaming, Concerts, Clips, Animes & Studio</title>
-  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#09090d" />
+  <title>GAR WANGAKOTAN · Streaming, Musique, Clips & Studio</title>
+  <link rel="manifest" href="./manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <div class="ambient-glow glow-1"></div>
-  <div class="ambient-glow glow-2"></div>
+  <div class="bg-orb orb-a"></div>
+  <div class="bg-orb orb-b"></div>
 
-  <div class="shell">
-    <!-- BARRE LATÉRALE -->
+  <div class="app-layout">
+    <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
-      <div class="sidebar-top">
-        <a href="#home" class="brand" data-view="home">
-          <span class="brand-title">GAR<span>✦</span>UNIVERSE</span>
-          <small>GLOBAL ARTIST RIGHTS · STREAMING & STUDIO</small>
-        </a>
-        <button class="icon-btn mobile-only" id="closeSidebar" aria-label="Fermer">✕</button>
+      <div class="brand-box">
+        <div class="brand-logo">GAR<span>✦</span>WANGAKOTAN</div>
+        <div class="brand-sub">STUDIO · CINÉMA · MUSIC · PASS</div>
+        <button class="close-drawer only-mobile" id="closeDrawer">✕</button>
       </div>
 
-      <div class="role-box">
-        <span class="nav-cat">PROFIL D'ACCÈS</span>
-        <div class="role-tabs">
-          <button class="role-pill active" data-role="client">Abonné</button>
-          <button class="role-pill" data-role="artist">Artiste</button>
-          <button class="role-pill" data-role="ceo">PDG</button>
-        </div>
+      <div class="mode-switcher">
+        <button class="mode-btn active" data-mode="discover">Découvrir</button>
+        <button class="mode-btn" data-mode="creator">Créateur</button>
+        <button class="mode-btn" data-mode="vip">Pass & VIP</button>
       </div>
 
-      <nav class="nav-menu">
-        <span class="nav-cat">UNIVERS & MÉDIAS</span>
-        <button class="nav-btn active" data-view="home"><span>❖</span> À la une</button>
-        <button class="nav-btn" data-view="music"><span>♫</span> Musique & Clips</button>
-        <button class="nav-btn" data-view="cinema"><span>▶</span> Cinéma & Vidéos</button>
-        <button class="nav-btn" data-view="anime"><span>◈</span> Animes & Mangas</button>
-        <button class="nav-btn" data-view="culture"><span>✦</span> Concerts, Soirées & Cultures</button>
+      <div class="nav-group">
+        <div class="nav-label">PLATEFORME</div>
+        <button class="nav-item active" data-section="home"><span>⌂</span> Accueil & À la une</button>
+        <button class="nav-item" data-section="cinema"><span>▶</span> Cinéma, Séries & Animes</button>
+        <button class="nav-item" data-section="music"><span>♪</span> Musique, Clips & Artiste</button>
+        <button class="nav-item" data-section="live"><span>◈</span> Concerts, Soirées & Cultures</button>
+      </div>
 
-        <span class="nav-cat" style="margin-top:12px">CRÉATION & DROITS</span>
-        <button class="nav-btn" data-view="beatmaker"><span>🎹</span> Studio Beatmaker</button>
-        <button class="nav-btn" data-view="studio"><span>＋</span> Studio Vidéo, Dépôt & SHA-256</button>
-        <button class="nav-btn" data-view="watchlist"><span>★</span> Ma Watchlist</button>
-        <button class="nav-btn" data-view="account"><span>👤</span> Mon Compte & Pass</button>
-        <button class="nav-btn" data-view="ceo"><span>♛</span> Direction PDG (T.C.O)</button>
-      </nav>
+      <div class="nav-group">
+        <div class="nav-label">OUTILS & ESPACE</div>
+        <button class="nav-item" data-section="studio"><span>🎚</span> Studio Multipiste & Clip</button>
+        <button class="nav-item" data-section="vault"><span>✦</span> Dépôt, Preuve & Watchlist</button>
+        <button class="nav-item" data-section="account"><span>◎</span> Compte, Offres & Hébergement</button>
+      </div>
 
-      <div class="sidebar-bottom">
-        <div class="az-label">INDEX A–Z</div>
-        <div class="az-bar" id="azBar"></div>
+      <div class="nav-group">
+        <div class="nav-label">INDEX MONDIAL</div>
+        <div class="alpha-grid" id="alphaGrid"></div>
       </div>
     </aside>
 
-    <!-- CONTENU PRINCIPAL -->
-    <div class="workspace">
+    <!-- MAIN -->
+    <div class="main-column">
       <header class="topbar">
-        <div class="top-left">
-          <button class="icon-btn mobile-only" id="openSidebar" aria-label="Menu">☰</button>
-          <div class="search-wrap">
+        <div class="topbar-left">
+          <button class="menu-trigger only-mobile" id="openDrawer">☰</button>
+          <div class="search-pill">
             <span>⌕</span>
-            <input type="search" id="searchInput" placeholder="Rechercher un artiste, concert, film, anime, vidéo…" />
+            <input type="search" id="globalSearch" placeholder="Titre, artiste, film, anime, soirée, pays…" />
           </div>
         </div>
-        <div class="top-right">
-          <span class="sub-badge" id="userPlanTag">GAR Pass Gratuit</span>
-          <button class="btn-primary btn-sm" data-view="account" id="accountBtn">S'abonner / Compte</button>
+        <div class="topbar-right">
+          <span class="plan-chip" id="planChip">Pass Gratuit</span>
+          <button class="cta-pill" data-section="account">Mon Compte</button>
         </div>
       </header>
 
-      <!-- FILTRES RAPIDES -->
-      <div class="quick-pills" id="quickPills">
-        <button class="q-pill active" data-filter="ALL">Les + populaires</button>
-        <button class="q-pill" data-filter="Afrique">Afrique & Ngomo</button>
-        <button class="q-pill" data-filter="Asie">Asie · Animes & Pop</button>
-        <button class="q-pill" data-filter="Europe">Europe · Cinéma & Live</button>
-        <button class="q-pill" data-filter="Amériques">Amériques · Soul & Scène</button>
-        <button class="q-pill" data-filter="Gratuit">Accès Gratuit</button>
+      <div class="filter-bar" id="filterBar">
+        <button class="f-chip active" data-filter="ALL">Tout</button>
+        <button class="f-chip" data-filter="Cinéma">Films & Séries</button>
+        <button class="f-chip" data-filter="Anime">Animes & Mangas</button>
+        <button class="f-chip" data-filter="Musique">Musique & Clips</button>
+        <button class="f-chip" data-filter="Live">Concerts & Soirées</button>
+        <button class="f-chip" data-filter="Gratuit">Gratuit</button>
       </div>
 
-      <!-- VUE 1 : À LA UNE -->
-      <main class="view-page" id="view-home">
-        <section class="hero-banner">
-          <img id="heroImg" src="IMG_1894.jpeg" alt="GAR Universe Live & Cinéma" />
-          <div class="hero-shade">
-            <div class="hero-content">
-              <div class="meta-tags">
-                <span class="badge-gold">EXCLUSIVITÉ MONDIALE</span>
-                <span class="badge-dark">4K HDR · VO / VF</span>
-                <span class="badge-dark">LIVE & STUDIO</span>
+      <!-- SECTION 1 : ACCUEIL ÉDITORIAL (STYLE ARTE / ADN / BANDZOOGLE) -->
+      <section class="page-view" id="sec-home">
+        <div class="hero-stage">
+          <img id="heroBackdrop" src="./IMG_1894.jpeg" alt="Scène GAR Wangakotan" />
+          <div class="hero-vignette">
+            <div class="hero-copy">
+              <div class="hero-badges">
+                <span class="b-accent">À L'AFFICHE</span>
+                <span class="b-glass">4K · VO / VF</span>
+                <span class="b-glass">STUDIO INTÉGRÉ</span>
               </div>
-              <h1 id="heroTitle">Symphonie des Continents, Concerts & ALTICA</h1>
-              <p id="heroDesc">Plateforme tout-en-un réunissant musique, clips vidéo, films, animes, soirées live et studio de création par Olsen TCHIBINDA (T.C.O).</p>
-              <div class="hero-actions">
-                <button class="btn-primary" id="heroPlayBtn">▶ Regarder / Écouter maintenant</button>
-                <button class="btn-secondary" id="heroWatchlistBtn">+ Ajouter à ma liste</button>
-                <button class="btn-secondary" data-view="studio">🎬 Créer une vidéo</button>
+              <h1 id="heroHeading">GAR Wangakotan : Scène Mondiale, Clips & Univers</h1>
+              <p id="heroSummary">Une plateforme pensée pour les artistes, créateurs et spectateurs : films, animes, clips musicaux, soirées live et studio de création réunis au même endroit.</p>
+              <div class="hero-cta-row">
+                <button class="cta-pill" id="heroWatchBtn">▶ Regarder / Lancer</button>
+                <button class="ghost-pill" id="heroInfoBtn">Fiche & Synopsis</button>
+                <button class="ghost-pill" data-section="studio">🎚 Ouvrir le Studio</button>
               </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="shelf">
-          <div class="shelf-head">
-            <h2>Musique & Clips Vidéo</h2>
-            <button class="link-btn" data-view="music">Tout le catalogue →</button>
-          </div>
-          <div class="tracks-grid" id="homeTracksGrid"></div>
-        </section>
-
-        <section class="shelf">
-          <div class="shelf-head">
-            <h2>Films, Concerts & Animes en Streaming</h2>
-            <button class="link-btn" data-view="cinema">Salle vidéo →</button>
-          </div>
-          <div class="poster-row" id="homePostersRow"></div>
-        </section>
-
-        <section class="shelf">
-          <div class="shelf-head">
-            <h2>Concerts, Soirées & Cultures du Monde</h2>
-            <button class="link-btn" data-view="culture">Voir toute la galerie →</button>
-          </div>
-          <div class="culture-strip" id="homeCultureStrip"></div>
-        </section>
-      </main>
-
-      <!-- VUE 2 : MUSIQUE, CLIPS & EPK -->
-      <section class="view-page" id="view-music" hidden>
-        <div class="page-header">
-          <div>
-            <span class="kicker">GAR MUSIC & EPK ARTISTE</span>
-            <h2>Catalogue Musical, Clips & Dossier Presse</h2>
-          </div>
-          <button class="btn-primary btn-sm" data-view="studio">+ Publier un titre / vidéo</button>
-        </div>
-
-        <div class="artist-spotlight">
-          <img src="IMG_1899.jpeg" alt="Artiste GAR" class="artist-avatar" />
-          <div class="artist-info">
-            <span class="kicker">ARTISTE VÉRIFIÉ · MONDE</span>
-            <h3>Olsen TCHIBINDA & Collective Ngomo</h3>
-            <p class="muted">Créateur musical et visuel alliant percussions, mélodies modernes, clips et scènes internationales.</p>
-            <div class="artist-tabs">
-              <button class="a-tab active" data-atab="tracks">Titres & Audio</button>
-              <button class="a-tab" data-atab="videos">Vidéos & Clips</button>
-              <button class="a-tab" data-atab="epk">EPK, Boutique & Billetterie</button>
             </div>
           </div>
         </div>
 
-        <div id="artistTabTracks"></div>
-        <div id="artistTabVideos" class="poster-row" hidden></div>
-        <div id="artistTabEpk" class="panel-box" hidden>
-          <h3>Dossier Presse Électronique (EPK), Boutique & Billets</h3>
-          <p class="muted">Vente directe sans commission, fiches artistes et réservation d’événements.</p>
-          <div class="epk-grid">
-            <div class="epk-card">
-              <strong>Showcase Live — Kigali & Libreville</strong>
-              <small>Édition Internationale</small>
-              <button class="btn-primary btn-sm" onclick="toast('Réservation enregistrée !')">Réserver</button>
-            </div>
-            <div class="epk-card">
-              <strong>Pack Discographie & Visuels HD</strong>
-              <small>Accès direct artiste</small>
-              <button class="btn-secondary btn-sm" data-view="studio">Ouvrir le Studio</button>
+        <div class="rail-block">
+          <div class="rail-header">
+            <h2>Films, Séries & Animes</h2>
+            <div class="rail-controls">
+              <button class="step-btn" data-scroll="cinemaRail" data-dir="-1">‹</button>
+              <button class="step-btn" data-scroll="cinemaRail" data-dir="1">›</button>
+              <button class="text-link" data-section="cinema">Tout voir →</button>
             </div>
           </div>
+          <div class="h-rail" id="cinemaRail"></div>
+        </div>
+
+        <div class="rail-block">
+          <div class="rail-header">
+            <h2>Sélection Musicale & Clips</h2>
+            <button class="text-link" data-section="music">Espace musique →</button>
+          </div>
+          <div class="music-grid" id="homeMusicGrid"></div>
+        </div>
+
+        <div class="rail-block">
+          <div class="rail-header">
+            <h2>Concerts, Soirées & Ambiances</h2>
+            <button class="text-link" data-section="live">Galerie complète →</button>
+          </div>
+          <div class="h-rail" id="liveRail"></div>
         </div>
       </section>
 
-      <!-- VUE 3 : CINÉMA & LECTEUR VIDÉO -->
-      <section class="view-page" id="view-cinema" hidden>
-        <div class="page-header">
+      <!-- SECTION 2 : CINÉMA, SÉRIES & ANIMES -->
+      <section class="page-view" id="sec-cinema" hidden>
+        <div class="sec-head">
           <div>
-            <span class="kicker">GAR CINÉMA & LECTEUR MULTIMÉDIA</span>
-            <h2>Films, Clips, Vidéos Créées & Fichiers Locaux</h2>
+            <span class="eyebrow">LECTEUR VIDÉO · PLEX & STREAMING</span>
+            <h2>Cinéma, Séries & Animes</h2>
           </div>
-          <label class="btn-primary btn-sm" style="cursor:pointer">
-            + Lire une vidéo de mon appareil
-            <input type="file" id="plexVideoInput" accept="video/*" hidden />
+          <label class="cta-pill" style="cursor:pointer">
+            + Lire une vidéo locale
+            <input type="file" id="localVideoFile" accept="video/*" hidden />
           </label>
         </div>
 
-        <div class="theater-box">
-          <canvas id="generatedVideoCanvas" width="960" height="440" style="display:none;width:100%;max-height:440px;"></canvas>
-          <video id="theaterVideo" controls playsinline poster="IMG_1894.jpeg"></video>
-          <div class="theater-poster" id="theaterOverlay">
-            <span class="badge-gold" id="thBadge">HD · VO / VF</span>
-            <h3 id="thTitle">ALTICA : Les Gardiens du Souffle</h3>
-            <p id="thSynopsis">Réalisateur : Olsen TCHIBINDA (T.C.O) · Studio : GAR Universe · 2026. Projection haute définition avec bande-son intégrée.</p>
-            <div class="hero-actions">
-              <button class="btn-primary" id="thPlaySoundBtn">▶ Lancer la projection & bande-son</button>
-              <button class="btn-secondary" id="thGenClipBtn">🎬 Lancer le clip animé GAR</button>
-              <button class="btn-secondary" id="thAddWatchBtn">+ Ma Watchlist</button>
+        <div class="cinema-player-card">
+          <canvas id="clipCanvas" width="960" height="430" hidden></canvas>
+          <video id="mainVideoPlayer" controls playsinline poster="./IMG_1894.jpeg" hidden></video>
+          <div class="cinema-overlay" id="cinemaOverlay">
+            <span class="b-accent" id="cpTag">HD · STREAMING</span>
+            <h3 id="cpTitle">GAR Night Concert — Scène Néon</h3>
+            <p id="cpDesc">Sélectionne un programme ci-dessous, lance le clip animé généré avec tes images, ou charge ta propre vidéo MP4.</p>
+            <div class="hero-cta-row">
+              <button class="cta-pill" id="cpLaunchBtn">▶ Lancer la lecture</button>
+              <button class="ghost-pill" id="cpSaveBtn">+ Ma Watchlist</button>
             </div>
           </div>
         </div>
 
-        <h3 style="margin:22px 0 12px">Catalogue Films, Concerts & Vidéos</h3>
-        <div class="poster-row" id="cinemaCatalogRow"></div>
+        <h3 class="sub-title">Catalogue Vidéo & Animation</h3>
+        <div class="poster-grid" id="fullVideoGrid"></div>
       </section>
 
-      <!-- VUE 4 : ANIMES & MANGAS -->
-      <section class="view-page" id="view-anime" hidden>
-        <div class="page-header">
+      <!-- SECTION 3 : MUSIQUE & FICHE ARTISTE (STYLE MUSICME / BANDZOOGLE) -->
+      <section class="page-view" id="sec-music" hidden>
+        <div class="sec-head">
           <div>
-            <span class="kicker">ANIMATION & MANGAS / WEBTOONS</span>
-            <h2>Animes & Chapitres Illustrés</h2>
+            <span class="eyebrow">FICHE ARTISTE · DISCOGRAPHIE · EPK</span>
+            <h2>Musique, Clips & Univers Artiste</h2>
           </div>
-          <button class="btn-primary btn-sm" data-view="studio">+ Ajouter une planche / vidéo</button>
         </div>
 
-        <div class="poster-row" id="animeCatalogRow"></div>
-
-        <div class="panel-box" style="margin-top:22px">
-          <div class="shelf-head">
-            <div>
-              <span class="kicker">LECTEUR VERTICAL</span>
-              <h3 id="mangaReaderTitle">SPIRIT-VERSE — Chapitre 1</h3>
-            </div>
-            <div class="hero-actions">
-              <button class="btn-secondary btn-sm" id="prevMangaBtn">← Chapitre préc.</button>
-              <button class="btn-primary btn-sm" id="nextMangaBtn">Chapitre suiv. →</button>
+        <div class="artist-card">
+          <img src="./IMG_1899.jpeg" alt="Olsen TCHIBINDA" class="artist-pic" />
+          <div class="artist-meta">
+            <span class="eyebrow">ARTISTE PRINCIPAL · T.C.O</span>
+            <h3>Olsen TCHIBINDA & GAR Collective</h3>
+            <p>Création musicale, clips visuels, production studio et scènes internationales.</p>
+            <div class="subtab-row">
+              <button class="subtab active" data-mtab="list">Titres</button>
+              <button class="subtab" data-mtab="clips">Clips Vidéo</button>
+              <button class="subtab" data-mtab="bio">Bio & EPK</button>
             </div>
           </div>
-          <div class="webtoon-stream" id="webtoonStream"></div>
+        </div>
+
+        <div id="mtab-list" class="music-grid"></div>
+        <div id="mtab-clips" class="poster-grid" hidden></div>
+        <div id="mtab-bio" class="surface-box" hidden>
+          <h3>Biographie & Dossier Presse (EPK)</h3>
+          <p>Projet porté par <strong>TCHIBINDA CHRISLAIN OLSEN (T.C.O)</strong> — Contact : <a href="mailto:cholsen62@gmail.com">cholsen62@gmail.com</a> · <a href="tel:+250796144304">+250 796 144 304</a> · Kigali / Libreville.</p>
+          <p>Inclut la mise en avant des titres, la création de clips, la gestion des droits et l’accès direct aux fans.</p>
         </div>
       </section>
 
-      <!-- VUE 5 : CONCERTS, SOIRÉES & CULTURES -->
-      <section class="view-page" id="view-culture" hidden>
-        <div class="page-header">
+      <!-- SECTION 4 : CONCERTS, SOIRÉES & CULTURES -->
+      <section class="page-view" id="sec-live" hidden>
+        <div class="sec-head">
           <div>
-            <span class="kicker">SCÈNE LIVE · SOIRÉES · PATRIMOINE</span>
-            <h2>Concerts, Festivals, Soirées & Cultures du Monde</h2>
+            <span class="eyebrow">SCÈNE LIVE · SOIRÉES · VISUELS</span>
+            <h2>Concerts, Soirées & Cultures</h2>
           </div>
         </div>
-        <div class="culture-grid" id="fullCultureGrid"></div>
+        <div class="gallery-grid" id="fullLiveGrid"></div>
       </section>
 
-      <!-- VUE 6 : STUDIO BEATMAKER -->
-      <section class="view-page" id="view-beatmaker" hidden>
-        <div class="page-header">
+      <!-- SECTION 5 : STUDIO MULTIPISTE & CRÉATEUR DE CLIP (STYLE SOUNDTRAP) -->
+      <section class="page-view" id="sec-studio" hidden>
+        <div class="sec-head">
           <div>
-            <span class="kicker">GAR SOUND STUDIO</span>
-            <h2>Boîte à Rythmes & Séquenceur Musical</h2>
+            <span class="eyebrow">STUDIO EN LIGNE · PISTES & CLIP</span>
+            <h2>Studio Multipiste, Beatmaker & Clip Vidéo</h2>
           </div>
-          <div class="hero-actions">
-            <button class="btn-primary btn-sm" id="seqPlayBtn">▶ Lancer le Beat (112 BPM)</button>
-            <button class="btn-secondary btn-sm" id="seqClearBtn">Effacer</button>
-          </div>
-        </div>
-        <p class="muted">Composez vos motifs rythmiques directement dans le navigateur.</p>
-        <div class="sequencer-board" id="sequencerBoard"></div>
-      </section>
-
-      <!-- VUE 7 : STUDIO CRÉATION VIDÉO, DÉPÔT & CERTIFICAT SHA-256 -->
-      <section class="view-page" id="view-studio" hidden>
-        <div class="page-header">
-          <div>
-            <span class="kicker">CRÉATION VIDÉO · ARCHIVAGE · DROITS</span>
-            <h2>Créer un Clip Vidéo, Importer des Médias & Certifier SHA-256</h2>
+          <div class="hero-cta-row">
+            <button class="cta-pill" id="transportBtn">▶ Lecture Studio (115 BPM)</button>
+            <button class="ghost-pill" id="resetGridBtn">Réinitialiser</button>
           </div>
         </div>
 
-        <div class="panel-box" style="margin-bottom:18px">
-          <h3>Générateur de Clip Vidéo Animé (À partir des images du site)</h3>
-          <p class="muted">Assemble et anime automatiquement vos visuels en séquence vidéo lisible dans la salle Cinéma avec musique et texte de titre.</p>
-          <div class="two-cols">
+        <div class="surface-box">
+          <div class="daw-tracks" id="dawTracks"></div>
+        </div>
+
+        <div class="surface-box" style="margin-top:16px">
+          <h3>Générateur de Clip Vidéo à partir de tes Images</h3>
+          <div class="form-row-2">
             <div class="field">
-              <label>Titre de la vidéo à créer</label>
-              <input type="text" id="vidGenTitle" value="GAR Night Live — Édition Mondiale" />
+              <label>Titre du clip</label>
+              <input type="text" id="clipTitleInput" value="Wangakotan Night Session" />
             </div>
             <div class="field">
-              <label>Style visuel</label>
-              <select id="vidGenTheme">
-                <option value="concert">Concert & Néons (IMG_1894 / IMG_1893 / IMG_1890)</option>
-                <option value="party">Soirée & Danse (IMG_1899 / IMG_1897 / IMG_1895)</option>
-                <option value="world">Patrimoine & Univers (assets/arbre-monde.png)</option>
+              <label>Ambiance visuelle</label>
+              <select id="clipPresetSelect">
+                <option value="stage">Concert & Projecteurs (IMG_1894, 1893, 1890, 1891)</option>
+                <option value="night">Soirée & Danse (IMG_1899, 1897, 1895, 1898, 1900)</option>
+                <option value="mix">Mix Complet Tout l'Album Visuel</option>
               </select>
             </div>
           </div>
-          <button type="button" class="btn-primary" id="createVideoBtn">🎬 Générer et Lancer la Vidéo</button>
+          <button class="cta-pill" id="buildClipBtn">🎬 Créer & Lancer le Clip</button>
+        </div>
+      </section>
+
+      <!-- SECTION 6 : DÉPÔT, CERTIFICAT & WATCHLIST -->
+      <section class="page-view" id="sec-vault" hidden>
+        <div class="sec-head">
+          <div>
+            <span class="eyebrow">ARCHIVAGE · PREUVE · FAVORIS</span>
+            <h2>Dépôt de Fichiers, Certificat & Watchlist</h2>
+          </div>
         </div>
 
-        <div class="two-cols">
-          <form class="panel-box" id="uploadForm">
-            <h3>Importer & Certifier vos Fichiers</h3>
+        <div class="form-row-2">
+          <form class="surface-box" id="vaultForm">
+            <h3>Importer un Son, une Vidéo ou une Image</h3>
             <div class="field">
-              <label>Titre de l'œuvre</label>
-              <input type="text" id="upTitle" placeholder="Ex. : Soirée Lumière" />
-            </div>
-            <div class="two-cols">
-              <div class="field">
-                <label>Artiste / Créateur</label>
-                <input type="text" id="upArtist" value="Olsen TCHIBINDA" required />
-              </div>
-              <div class="field">
-                <label>Région</label>
-                <select id="upRegion">
-                  <option value="Afrique">Afrique</option>
-                  <option value="Asie">Asie</option>
-                  <option value="Europe">Europe</option>
-                  <option value="Amériques">Amériques</option>
-                </select>
-              </div>
+              <label>Titre</label>
+              <input type="text" id="vaultTitle" placeholder="Ex. : Live Kigali" />
             </div>
             <div class="field">
-              <label>Répartition des droits (Auteur % / Compositeur % / Producteur % = 100 %)</label>
-              <div class="three-cols">
-                <input type="number" id="sAuthor" value="40" min="0" max="100" />
-                <input type="number" id="sComp" value="30" min="0" max="100" />
-                <input type="number" id="sProd" value="30" min="0" max="100" />
-              </div>
+              <label>Catégorie</label>
+              <select id="vaultCat">
+                <option value="Musique">Musique (Audio)</option>
+                <option value="Cinéma">Vidéo / Clip</option>
+              </select>
             </div>
             <div class="field">
-              <label>Fichiers (MP3, WAV, MP4, JPG, PNG)</label>
-              <input type="file" id="upFiles" multiple accept="audio/*,video/*,image/*" required />
+              <label>Fichier(s)</label>
+              <input type="file" id="vaultFiles" multiple accept="audio/*,video/*,image/*" required />
             </div>
-            <button type="submit" class="btn-primary full-w">Enregistrer & Générer Certificat SHA-256</button>
+            <button type="submit" class="cta-pill full-btn">Ajouter & Générer Empreinte SHA-256</button>
           </form>
 
-          <div class="panel-box">
-            <div class="shelf-head">
-              <h3>Certificats & Fichiers Locaux</h3>
-              <button class="btn-secondary btn-sm" id="wipeLocalBtn" type="button">Vider</button>
-            </div>
-            <div class="cert-display" id="certDisplay">Vos fichiers importés sont conservés localement dans le navigateur (IndexedDB) et ajoutés au catalogue.</div>
-            <div id="myLocalWorks"></div>
+          <div class="surface-box">
+            <h3>Certificat & Fichiers Ajoutés</h3>
+            <div class="proof-box" id="proofOutput">Aucun fichier ajouté pour l’instant.</div>
+            <div id="vaultList" style="margin-top:10px"></div>
           </div>
         </div>
+
+        <h3 class="sub-title">Ma Watchlist</h3>
+        <div class="poster-grid" id="watchlistGrid"></div>
       </section>
 
-      <!-- VUE 8 : WATCHLIST -->
-      <section class="view-page" id="view-watchlist" hidden>
-        <div class="page-header">
+      <!-- SECTION 7 : COMPTE, ABONNEMENTS & HÉBERGEMENT -->
+      <section class="page-view" id="sec-account" hidden>
+        <div class="sec-head">
           <div>
-            <span class="kicker">FAVORIS</span>
-            <h2>Ma Watchlist</h2>
-          </div>
-        </div>
-        <div id="watchlistContainer" class="poster-row"></div>
-      </section>
-
-      <!-- VUE 9 : COMPTE & ABONNEMENTS -->
-      <section class="view-page" id="view-account" hidden>
-        <div class="page-header">
-          <div>
-            <span class="kicker">COMPTES & FORMULES</span>
-            <h2>Créer un Compte & Choisir un Pass</h2>
+            <span class="eyebrow">COMPTE · FORMULES · HÉBERGEMENT</span>
+            <h2>Mon Compte, Pass & Paramètres</h2>
           </div>
         </div>
 
-        <div class="two-cols">
-          <form class="panel-box" id="accountForm">
-            <h3>Créer / Activer mon Profil</h3>
+        <div class="form-row-2">
+          <form class="surface-box" id="profileForm">
+            <h3>Créer / Mettre à jour mon Compte</h3>
             <div class="field">
-              <label>Nom complet ou Nom d'artiste</label>
-              <input type="text" id="regName" placeholder="TCHIBINDA CHRISLAIN OLSEN" required />
+              <label>Nom ou Pseudo Artiste</label>
+              <input type="text" id="accName" placeholder="TCHIBINDA CHRISLAIN OLSEN" required />
             </div>
             <div class="field">
               <label>E-mail</label>
-              <input type="email" id="regEmail" placeholder="cholsen62@gmail.com" required />
+              <input type="email" id="accEmail" placeholder="cholsen62@gmail.com" required />
             </div>
-            <div class="field">
-              <label>Rôle</label>
-              <select id="regRole">
-                <option value="client">Abonné / Spectateur</option>
-                <option value="artist">Artiste / Créateur</option>
-                <option value="ceo">PDG / Administrateur</option>
-              </select>
-            </div>
-            <button type="submit" class="btn-primary full-w">Valider mon compte</button>
+            <button type="submit" class="cta-pill full-btn">Enregistrer mon profil</button>
           </form>
 
-          <div class="plans-stack">
-            <div class="plan-item">
-              <div><span class="kicker">GRATUIT</span><h4>GAR Découverte — 0 FCFA / mois</h4><p class="muted">Musique, aperçus vidéos, concerts & cultures.</p></div>
-              <button class="btn-secondary btn-sm choose-plan" data-plan="GAR Pass Gratuit">Activer</button>
+          <div class="plan-col">
+            <div class="plan-card">
+              <div><strong>Pass Gratuit</strong><p>Accès découverte, musique et galeries.</p></div>
+              <button class="ghost-pill pick-plan" data-plan="Pass Gratuit">Choisir</button>
             </div>
-            <div class="plan-item plan-gold">
-              <div><span class="kicker">ILLIMITÉ</span><h4>GAR Universe Plus — 2 500 FCFA / mois</h4><p class="muted">Accès complet films, clips, animes, mangas & téléchargements.</p></div>
-              <button class="btn-primary btn-sm choose-plan" data-plan="GAR Universe Plus">S'abonner</button>
+            <div class="plan-card featured">
+              <div><strong>Pass Wangakotan+</strong><p>Streaming complet, clips, studio & liste.</p></div>
+              <button class="cta-pill pick-plan" data-plan="Pass Wangakotan+">Activer</button>
             </div>
-            <div class="plan-item">
-              <div><span class="kicker">CRÉATEURS</span><h4>GAR Pro Créateur — 5 000 FCFA / mois</h4><p class="muted">Outils studio, certificats SHA-256 & revenus directs.</p></div>
-              <button class="btn-secondary btn-sm choose-plan" data-plan="GAR Pro Créateur">S'abonner</button>
+            <div class="plan-card">
+              <div><strong>Pass Créateur / Label</strong><p>Outils studio étendus & gestion catalogue.</p></div>
+              <button class="ghost-pill pick-plan" data-plan="Pass Créateur">Choisir</button>
             </div>
           </div>
         </div>
-      </section>
 
-      <!-- VUE 10 : DIRECTION PDG & HÉBERGEMENT -->
-      <section class="view-page" id="view-ceo" hidden>
-        <div class="page-header">
-          <div>
-            <span class="kicker">ADMINISTRATION & HÉBERGEMENT</span>
-            <h2>Espace PDG — TCHIBINDA CHRISLAIN OLSEN (T.C.O)</h2>
+        <div class="surface-box" style="margin-top:16px">
+          <h3>Hébergement & Connexion Supabase</h3>
+          <p>Pour l’hébergement web statique : <strong>Cloudflare Pages</strong> ou <strong>GitHub Pages</strong>. Pour les données et fichiers en ligne : <strong>Supabase</strong> (dossier <code>supabase</code> déjà présent dans ton dépôt).</p>
+          <div class="form-row-2">
+            <div class="field"><label>URL Supabase</label><input type="url" id="cfgUrl" placeholder="https://xxxx.supabase.co" /></div>
+            <div class="field"><label>Clé Anon Supabase</label><input type="text" id="cfgKey" placeholder="eyJ..." /></div>
           </div>
-        </div>
-
-        <div class="stats-3">
-          <div class="stat-box"><strong>184 920</strong><span>Streams & Vues</span></div>
-          <div class="stat-box"><strong>1 420</strong><span>Comptes Actifs</span></div>
-          <div class="stat-box"><strong>5 340 000 FCFA</strong><span>Volume Mensuel</span></div>
-        </div>
-
-        <div class="two-cols" style="margin-top:18px">
-          <div class="panel-box">
-            <h3>Coordonnées & Direction</h3>
-            <ul class="info-list">
-              <li><strong>PDG :</strong> TCHIBINDA CHRISLAIN OLSEN (T.C.O)</li>
-              <li><strong>E-mail :</strong> <a href="mailto:cholsen62@gmail.com">cholsen62@gmail.com</a></li>
-              <li><strong>Téléphone :</strong> <a href="tel:+250796144304">+250 796 144 304</a></li>
-              <li><strong>Adresse :</strong> Gisozi, Kigali (Rwanda) · Libreville (Gabon)</li>
-            </ul>
-            <a href="legal.html" class="btn-secondary btn-sm">Mentions Légales & CGU</a>
-          </div>
-
-          <div class="panel-box">
-            <h3>Hébergement Cloud (Supabase)</h3>
-            <p class="muted">Connectez votre base et stockage Supabase pour synchroniser les médias en ligne.</p>
-            <div class="field"><label>URL Supabase</label><input type="url" id="sbUrl" placeholder="https://votre-projet.supabase.co" /></div>
-            <div class="field"><label>Clé Publique (Anon Key)</label><input type="text" id="sbKey" placeholder="eyJhbGciOi..." /></div>
-            <button class="btn-primary btn-sm" id="saveSbBtn">Enregistrer</button>
-          </div>
+          <button class="cta-pill" id="saveCfgBtn">Sauvegarder la configuration</button>
         </div>
       </section>
     </div>
   </div>
 
-  <!-- LECTEUR AUDIO PERSISTANT -->
-  <div class="player-dock">
-    <div class="pd-left">
-      <img id="pdImg" src="IMG_1899.jpeg" alt="" />
+  <!-- BARRE DE LECTURE PERSISTANTE -->
+  <footer class="dock-player">
+    <div class="dock-track">
+      <img id="dockArt" src="./IMG_1899.jpeg" alt="" />
       <div>
-        <strong id="pdTitle">Symphonie des Continents</strong>
-        <small id="pdArtist">Olsen TCHIBINDA · GAR World</small>
+        <div id="dockTitle">Symphonie des Continents</div>
+        <small id="dockArtist">Olsen TCHIBINDA</small>
       </div>
     </div>
-    <div class="pd-center">
-      <div class="pd-ctrls">
-        <button id="pdPrev" aria-label="Précédent">⏮</button>
-        <button class="pd-main" id="pdPlay" aria-label="Lecture / Pause">▶</button>
-        <button id="pdNext" aria-label="Suivant">⏭</button>
+    <div class="dock-mid">
+      <div class="dock-btns">
+        <button id="dockPrev">⏮</button>
+        <button class="dock-play" id="dockPlay">▶</button>
+        <button id="dockNext">⏭</button>
       </div>
-      <div class="pd-timeline">
-        <span id="pdCur">0:00</span>
-        <input type="range" id="pdSeek" min="0" max="100" value="0" />
-        <span id="pdDur">0:00</span>
+      <div class="dock-bar">
+        <span id="dockTimeCur">0:00</span>
+        <input type="range" id="dockSeek" min="0" max="100" value="0" />
+        <span id="dockTimeTot">0:00</span>
       </div>
     </div>
-    <div class="pd-right">
-      <button class="btn-secondary btn-sm" id="pdDownload">⬇ Télécharger</button>
+    <div class="dock-end">
+      <span class="eq-bars" id="eqBars"><i></i><i></i><i></i></span>
     </div>
-  </div>
+  </footer>
 
-  <div class="toast" id="toast"></div>
-  <script src="script.js"></script>
+  <div class="snackbar" id="snackbar"></div>
+  <script src="./script.js"></script>
 </body>
 </html>
