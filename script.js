@@ -1,411 +1,409 @@
 const $ = s => document.querySelector(s);
+const esc = s => String(s || '').replace(/[&<>"]/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[m]));
 
-// Remplace ces deux constantes par tes identifiants Supabase (ou via l'onglet Compte & Pass)
-const DEFAULT_SB_URL = localStorage.getItem('gar_sb_url') || '';
-const DEFAULT_SB_KEY = localStorage.getItem('gar_sb_key') || '';
+// Masque proprement une image si un fichier n'est pas encore présent sur GitHub
+document.addEventListener('error', e => {
+  if (e.target && e.target.tagName === 'IMG') {
+    e.target.style.opacity = '0';
+  }
+}, true);
 
-let sb = null;
-let currentUser = null;
-let currentProfile = null;
-
-function initSupabase(url, key) {
-  if (!url || !key || !window.supabase) return null;
-  sb = window.supabase.createClient(url, key);
-  return sb;
-}
-
-const DEFAULT_VIDEOS = [
-  { id: 'd1', category: 'Cinéma', title: 'GAR Night Concert', artist: 'Olsen TCHIBINDA', cover_url: 'IMG_1894.jpeg', public_url: null, is_premium: false },
-  { id: 'd2', category: 'Anime', title: 'SPIRIT-VERSE : Épisode 1', artist: 'GAR Animation', cover_url: 'IMG_1891.jpeg', public_url: null, is_premium: false },
-  { id: 'd3', category: 'Live', title: 'Soirée Rythme & Danse', artist: 'GAR Live', cover_url: 'IMG_1899.jpeg', public_url: null, is_premium: true },
-  { id: 'd4', category: 'Cinéma', title: 'Garden Session', artist: 'GAR Collective', cover_url: 'IMG_1896.jpeg', public_url: null, is_premium: false }
+const CATALOG_VIDEOS = [
+  { id: 'v1', cat: 'Cinéma', title: 'GAR Night Concert — Scène Néon', tag: '4K · LIVE', free: false, cover: 'IMG_1894.jpeg', frames: ['IMG_1894.jpeg', 'IMG_1893.jpeg', 'IMG_1890.jpeg'], desc: 'Projection live, faisceaux lumineux et ambiance scène.' },
+  { id: 'v2', cat: 'Anime', title: 'SPIRIT-VERSE : Épisode 1', tag: 'ANIME · VOSTFR', free: true, cover: 'IMG_1891.jpeg', frames: ['IMG_1891.jpeg', 'IMG_1890.jpeg', 'IMG_1893.jpeg'], desc: 'Premier chapitre visuel de l’univers SPIRIT-VERSE.' },
+  { id: 'v3', cat: 'Live', title: 'Soirée Rythme & Danse', tag: 'SOIRÉE · HD', free: false, cover: 'IMG_1899.jpeg', frames: ['IMG_1899.jpeg', 'IMG_1897.jpeg', 'IMG_1895.jpeg'], desc: 'Capture d’ambiance nocturne et danse.' },
+  { id: 'v4', cat: 'Cinéma', title: 'Garden Session & Rencontres', tag: 'GRATUIT · HD', free: true, cover: 'IMG_1896.jpeg', frames: ['IMG_1896.jpeg', 'IMG_1899.jpeg', 'IMG_1898.jpeg'], desc: 'Session musicale conviviale en plein air.' },
+  { id: 'v5', cat: 'Anime', title: 'Neon Pulse Club Chronicle', tag: 'ANIME · 10+', free: false, cover: 'IMG_1898.jpeg', frames: ['IMG_1898.jpeg', 'IMG_1894.jpeg', 'IMG_1897.jpeg'], desc: 'Épisode nocturne sous les boules à facettes.' },
+  { id: 'v6', cat: 'Live', title: 'Confetti & Grande Scène', tag: 'FESTIVAL · HD', free: true, cover: 'IMG_1895.jpeg', frames: ['IMG_1895.jpeg', 'IMG_1891.jpeg', 'IMG_1890.jpeg'], desc: 'Final festif et lumière scénique.' }
 ];
 
-const DEFAULT_TRACKS = [
-  { title: 'Symphonie des Continents', artist: 'Olsen TCHIBINDA', freq: 261.6, public_url: null, is_premium: false },
-  { title: 'Ombre de lumière', artist: 'Olsen TCHIBINDA', freq: 293.7, public_url: null, is_premium: false },
-  { title: 'Nuit Électrique', artist: 'GAR Collective', freq: 329.6, public_url: null, is_premium: true }
+const CATALOG_MUSIC = [
+  { id: 'm1', cat: 'Musique', title: 'Symphonie des Continents', artist: 'Olsen TCHIBINDA', cover: 'IMG_1899.jpeg', freq: 261.6, free: true },
+  { id: 'm2', cat: 'Musique', title: 'Ombre de lumière', artist: 'Olsen TCHIBINDA', cover: 'IMG_1897.jpeg', freq: 293.7, free: true },
+  { id: 'm3', cat: 'Musique', title: 'Nuit Électrique & Scène', artist: 'GAR Collective', cover: 'IMG_1894.jpeg', freq: 329.6, free: false },
+  { id: 'm4', cat: 'Musique', title: 'Kyoto Midnight Koto', artist: 'Kenji Sato', cover: 'IMG_1893.jpeg', freq: 349.2, free: false },
+  { id: 'm5', cat: 'Musique', title: 'Festival des Lumières', artist: 'Sofia Reyes', cover: 'IMG_1890.jpeg', freq: 392.0, free: true },
+  { id: 'm6', cat: 'Musique', title: 'Carnaval & Rythmes du Sud', artist: 'Mateus Silva', cover: 'IMG_1895.jpeg', freq: 440.0, free: false }
+].map(x => ({ ...x, audioUrl: null }));
+
+const LIVE_GALLERY = [
+  { title: 'Scène Lumière & Foule', sub: 'Concert & Live', img: 'IMG_1894.jpeg' },
+  { title: 'Soirée Dorée & Danse', sub: 'Rythme & Mouvement', img: 'IMG_1899.jpeg' },
+  { title: 'Fumée & Projecteurs', sub: 'Festival Nocturne', img: 'IMG_1893.jpeg' },
+  { title: 'Ambiance Club', sub: 'Soirée & Mix', img: 'IMG_1898.jpeg' },
+  { title: 'Confettis & Célébration', sub: 'Scène Live', img: 'IMG_1895.jpeg' },
+  { title: 'Reflets Néon', sub: 'Visuel & Son', img: 'IMG_1897.jpeg' },
+  { title: 'Faisceaux Bleus', sub: 'Spectacle', img: 'IMG_1890.jpeg' },
+  { title: 'Mains Levées', sub: 'Public & Scène', img: 'IMG_1891.jpeg' },
+  { title: 'Session entre Amis', sub: 'Convivialité', img: 'IMG_1896.jpeg' },
+  { title: 'Tropical Night', sub: 'Ambiance Soirée', img: 'IMG_1900.jpeg' }
 ];
 
-const GALLERY = [
-  { title: 'Scène Néon', img: 'IMG_1894.jpeg' },
-  { title: 'Soirée Danse', img: 'IMG_1899.jpeg' },
-  { title: 'Projecteurs', img: 'IMG_1893.jpeg' },
-  { title: 'Club Live', img: 'IMG_1898.jpeg' },
-  { title: 'Confettis', img: 'IMG_1895.jpeg' },
-  { title: 'Reflets', img: 'IMG_1897.jpeg' },
-  { title: 'Faisceaux Bleus', img: 'IMG_1890.jpeg' },
-  { title: 'Public Live', img: 'IMG_1891.jpeg' },
-  { title: 'Amis & Soirée', img: 'IMG_1896.jpeg' },
-  { title: 'Tropical Night', img: 'IMG_1900.jpeg' }
-];
+let activeFilter = 'ALL';
+let watchlist = JSON.parse(localStorage.getItem('gw_watchlist') || '["v1","v2"]');
+let currentIdx = 0, isPlaying = false, audioCtx = null, synthTimer = null, clipInterval = null;
+const playerAudio = new Audio();
 
-let videosList = [...DEFAULT_VIDEOS];
-let tracksList = [...DEFAULT_TRACKS];
-let trackIdx = 0, playing = false, ctx = null, loopId = null, clipTimer = null;
-const audio = new Audio();
-
-function showTab(name) {
-  document.querySelectorAll('.tab-view').forEach(el => el.hidden = el.id !== `tab-${name}`);
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+let sb = null, currentUser = null, currentProfile = null;
+const sbUrlSaved = localStorage.getItem('gw_sb_url') || '';
+const sbKeySaved = localStorage.getItem('gw_sb_key') || '';
+if (sbUrlSaved && sbKeySaved && window.supabase) {
+  sb = window.supabase.createClient(sbUrlSaved, sbKeySaved);
+  $('#cfgUrl').value = sbUrlSaved;
+  $('#cfgKey').value = sbKeySaved;
 }
 
-function userHasPlus() {
-  return currentProfile && (currentProfile.plan === 'plus' || currentProfile.plan === 'creator');
+function notify(msg) {
+  const el = $('#snackbar');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2800);
 }
 
-// 1. AUTHENTIFICATION & PROFIL SUPABASE
-async function refreshSession() {
-  if (!sb) return;
-  const { data: { session } } = await sb.auth.getSession();
-  currentUser = session?.user || null;
-
-  if (currentUser) {
-    const { data: prof } = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
-    currentProfile = prof || { plan: 'free' };
-    $('#loggedOutBox').hidden = true;
-    $('#loggedInBox').hidden = false;
-    $('#userEmailLabel').textContent = currentUser.email;
-    $('#userPlanLabel').textContent = currentProfile.plan;
-    $('#headerPlan').textContent = currentProfile.plan === 'free' ? 'Pass Gratuit' : `Pass ${currentProfile.plan.toUpperCase()}`;
-  } else {
-    currentProfile = null;
-    $('#loggedOutBox').hidden = false;
-    $('#loggedInBox').hidden = true;
-    $('#headerPlan').textContent = 'Non connecté';
-  }
-  await loadCloudCatalog();
+function goSection(name) {
+  document.querySelectorAll('.page-view').forEach(v => v.hidden = v.id !== `sec-${name}`);
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.section === name));
+  $('#sidebar').classList.remove('open');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-$('#btnSignUp').onclick = async () => {
-  if (!sb) return ($('#authMsg').textContent = 'Configurez d’abord URL et Clé Supabase ci-dessous.');
-  const email = $('#authEmail').value.trim();
-  const password = $('#authPass').value;
-  const display_name = $('#authName').value.trim();
-  const { error } = await sb.auth.signUp({
-    email,
-    password,
-    options: { data: { display_name } }
-  });
-  $('#authMsg').textContent = error ? `Erreur : ${error.message}` : 'Compte créé ! Vérifiez votre boîte e-mail ou connectez-vous.';
-  await refreshSession();
-};
-
-$('#btnSignIn').onclick = async () => {
-  if (!sb) return ($('#authMsg').textContent = 'Configurez d’abord URL et Clé Supabase ci-dessous.');
-  const email = $('#authEmail').value.trim();
-  const password = $('#authPass').value;
-  const { error } = await sb.auth.signInWithPassword({ email, password });
-  $('#authMsg').textContent = error ? `Erreur : ${error.message}` : 'Connexion réussie.';
-  await refreshSession();
-};
-
-$('#btnSignOut').onclick = async () => {
-  if (!sb) return;
-  await sb.auth.signOut();
-  await refreshSession();
-};
-
-// 2. PAIEMENT RÉEL STRIPE VIA EDGE FUNCTION
-document.addEventListener('click', async e => {
-  const checkoutBtn = e.target.closest('[data-checkout]');
-  if (!checkoutBtn) return;
-  if (!sb || !currentUser) {
-    $('#payMsg').textContent = 'Connectez-vous à votre compte avant de souscrire un Pass.';
-    return;
-  }
-  $('#payMsg').textContent = 'Redirection vers le paiement sécurisé Stripe…';
-  const { data, error } = await sb.functions.invoke('create-checkout', {
-    body: {
-      plan: checkoutBtn.dataset.checkout,
-      successUrl: window.location.href,
-      cancelUrl: window.location.href
-    }
-  });
-  if (error || !data?.url) {
-    $('#payMsg').textContent = `Erreur paiement : ${error?.message || 'URL manquante'}`;
-  } else {
-    window.location.href = data.url;
-  }
-});
-
-// 3. UPLOAD RÉEL VERS SUPABASE STORAGE + POSTGRES + SHA-256
-$('#cloudUploadForm').onsubmit = async e => {
-  e.preventDefault();
-  if (!sb || !currentUser) {
-    $('#upResult').textContent = 'Vous devez être connecté pour publier sur le cloud.';
-    return;
-  }
-  const file = $('#upFile').files[0];
-  if (!file) return;
-
-  $('#upSubmitBtn').disabled = true;
-  $('#upResult').textContent = 'Calcul SHA-256 et envoi vers Supabase Storage…';
-
+function stopTone() { if (synthTimer) { clearInterval(synthTimer); synthTimer = null; } }
+function startTone(freq) {
+  stopTone();
   try {
-    const buf = await file.arrayBuffer();
-    const digest = await crypto.subtle.digest('SHA-256', buf);
-    const sha256 = [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
-
-    const ext = file.name.split('.').pop();
-    const storagePath = `${currentUser.id}/${Date.now()}.${ext}`;
-    const { error: upErr } = await sb.storage.from('media').upload(storagePath, file);
-    if (upErr) throw upErr;
-
-    const { data: pub } = sb.storage.from('media').getPublicUrl(storagePath);
-    const mediaType = file.type.startsWith('video/') ? 'video' : 'audio';
-    const title = $('#upTitle').value.trim();
-    const artist = $('#upArtist').value.trim();
-    const category = $('#upCategory').value;
-    const is_premium = $('#upPremium').checked;
-
-    const { error: dbErr } = await sb.from('media_items').insert({
-      owner_id: currentUser.id,
-      title,
-      artist,
-      media_type: mediaType,
-      category,
-      storage_path: storagePath,
-      public_url: pub.publicUrl,
-      sha256,
-      is_premium
-    });
-    if (dbErr) throw dbErr;
-
-    $('#upResult').innerHTML = `<strong>Publié en ligne !</strong><br>Titre : ${title}<br>SHA-256 : ${sha256}`;
-    $('#cloudUploadForm').reset();
-    await loadCloudCatalog();
-  } catch (err) {
-    $('#upResult').textContent = `Erreur : ${err.message}`;
-  } finally {
-    $('#upSubmitBtn').disabled = false;
-  }
-};
-
-// 4. CHARGEMENT DU CATALOGUE PERSISTANT DEPUIS POSTGRES
-async function loadCloudCatalog() {
-  if (!sb) { renderAll(); return; }
-  const { data, error } = await sb
-    .from('media_items')
-    .select('*')
-    .order('created_at', { ascending: false });
-
-  if (!error && data) {
-    const cloudVids = data.filter(x => x.media_type === 'video');
-    const cloudAud = data.filter(x => x.media_type === 'audio');
-    videosList = [...cloudVids, ...DEFAULT_VIDEOS];
-    tracksList = [...cloudAud, ...DEFAULT_TRACKS];
-  }
-  renderAll();
-}
-
-// LECTEUR AUDIO & VIDÉO
-function stopSynth() { if (loopId) { clearInterval(loopId); loopId = null; } }
-function runSynth(freq) {
-  stopSynth();
-  try {
-    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-    if (ctx.state === 'suspended') ctx.resume();
-    const notes = [1, 1.25, 1.5, 1.875];
-    let i = 0;
-    const step = () => {
-      if (!playing) return;
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'triangle';
-      o.frequency.value = freq * notes[i % notes.length];
-      g.gain.setValueAtTime(0.08, ctx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
-      o.connect(g); g.connect(ctx.destination);
-      o.start(); o.stop(ctx.currentTime + 0.42);
-      i++;
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const ratios = [1, 1.25, 1.5, 1.875, 1.5, 1.25];
+    let step = 0;
+    const pulse = () => {
+      if (!isPlaying) return;
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.value = freq * ratios[step % ratios.length];
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.44);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.45);
+      step++;
     };
-    step();
-    loopId = setInterval(step, 460);
+    pulse();
+    synthTimer = setInterval(pulse, 470);
   } catch (e) {}
 }
 
-function startTrack(i) {
-  trackIdx = (i + tracksList.length) % tracksList.length;
-  const t = tracksList[trackIdx];
-  if (t.is_premium && !userHasPlus()) {
-    alert('Ce titre est réservé aux abonnés Pass Wangakotan+.');
-    showTab('account');
-    return;
-  }
-  $('#nowTitle').textContent = t.title;
-  $('#nowArtist').textContent = t.artist;
-  audio.pause(); stopSynth();
-  if (t.public_url) { audio.src = t.public_url; audio.play(); }
-  else runSynth(t.freq || 261.6);
-  playing = true;
-  $('#playBtn').textContent = '⏸';
+function playTrack(index) {
+  const item = CATALOG_MUSIC[index];
+  if (!item) return;
+  currentIdx = index;
+  $('#dockTitle').textContent = item.title;
+  $('#dockArtist').textContent = item.artist;
+  $('#dockArt').style.opacity = '1';
+  $('#dockArt').src = item.cover;
+  playerAudio.pause();
+  stopTone();
+  if (item.audioUrl) { playerAudio.src = item.audioUrl; playerAudio.play(); }
+  else startTone(item.freq);
+  isPlaying = true;
+  $('#dockPlay').textContent = '⏸';
+  $('#eqBars').classList.add('active');
+  renderViews();
 }
 
-$('#playBtn').onclick = () => {
-  if (playing) { audio.pause(); stopSynth(); playing = false; $('#playBtn').textContent = '▶'; }
-  else startTrack(trackIdx);
+$('#dockPlay').onclick = () => {
+  if (isPlaying) {
+    playerAudio.pause(); stopTone(); isPlaying = false;
+    $('#dockPlay').textContent = '▶'; $('#eqBars').classList.remove('active');
+    renderViews();
+  } else playTrack(currentIdx);
 };
-$('#prevBtn').onclick = () => startTrack(trackIdx - 1);
-$('#nextBtn').onclick = () => startTrack(trackIdx + 1);
+$('#dockPrev').onclick = () => playTrack((currentIdx - 1 + CATALOG_MUSIC.length) % CATALOG_MUSIC.length);
+$('#dockNext').onclick = () => playTrack((currentIdx + 1) % CATALOG_MUSIC.length);
 
-function openVideoItem(v) {
-  if (v.is_premium && !userHasPlus()) {
-    alert('Cette vidéo est réservée aux abonnés Pass Wangakotan+.');
-    showTab('account');
-    return;
-  }
-  showTab('cinema');
-  const vp = $('#videoPlayer'), cv = $('#clipCanvas');
-  if (clipTimer) clearInterval(clipTimer);
+function launchClip(frames, title) {
+  goSection('cinema');
+  const canvas = $('#clipCanvas'), vid = $('#mainVideoPlayer'), overlay = $('#cinemaOverlay');
+  vid.hidden = true; overlay.hidden = true; canvas.hidden = false;
+  if (clipInterval) clearInterval(clipInterval);
+  if (!isPlaying) playTrack(currentIdx);
 
-  if (v.public_url) {
-    cv.hidden = true;
-    vp.hidden = false;
-    vp.src = v.public_url;
-    vp.play();
-    return;
-  }
+  const ctx = canvas.getContext('2d');
+  const imgs = frames.map(src => { const i = new Image(); i.src = src; return i; });
+  let tick = 0;
 
-  vp.hidden = true;
-  cv.hidden = false;
-  if (!playing) startTrack(trackIdx);
-  const c = cv.getContext('2d');
-  const im = new Image();
-  im.src = v.cover_url || 'IMG_1894.jpeg';
-  let f = 0;
-  const draw = () => {
-    const z = 1 + (f % 8) * 0.015;
-    c.fillStyle = '#0b0b10';
-    c.fillRect(0, 0, cv.width, cv.height);
+  const paint = () => {
+    const im = imgs[tick % imgs.length];
+    const zoom = 1 + (tick % 8) * 0.015;
+    const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+    grad.addColorStop(0, '#3a1b5c');
+    grad.addColorStop(1, '#09090d');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
     if (im.complete && im.naturalWidth) {
-      const w = cv.width * z, h = cv.height * z;
-      c.drawImage(im, (cv.width - w) / 2, (cv.height - h) / 2, w, h);
+      const w = canvas.width * zoom, h = canvas.height * zoom;
+      ctx.globalAlpha = 0.78;
+      ctx.drawImage(im, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+      ctx.globalAlpha = 1;
     }
-    c.fillStyle = 'rgba(0,0,0,0.55)';
-    c.fillRect(0, cv.height - 68, cv.width, 68);
-    c.fillStyle = '#e2be78';
-    c.font = 'bold 22px sans-serif';
-    c.fillText(v.title, 24, cv.height - 36);
-    f++;
+    ctx.fillStyle = 'rgba(9,9,13,0.65)';
+    ctx.fillRect(0, canvas.height - 84, canvas.width, 84);
+    ctx.fillStyle = '#e0be7c';
+    ctx.font = 'bold 24px Syne, sans-serif';
+    ctx.fillText(title, 26, canvas.height - 44);
+    ctx.fillStyle = '#e6e1f2';
+    ctx.font = '14px Instrument Sans, sans-serif';
+    ctx.fillText('GAR WANGAKOTAN · STUDIO CLIP', 26, canvas.height - 18);
+    tick++;
   };
-  draw();
-  clipTimer = setInterval(draw, 500);
+
+  paint();
+  clipInterval = setInterval(paint, 650);
 }
 
-// BEATMAKER
-const PADS = [
-  { name: 'Kick', hz: 90, steps: [1,0,0,1,0,0,1,0] },
-  { name: 'Snare', hz: 220, steps: [0,0,1,0,0,0,1,0] },
-  { name: 'Hi-Hat', hz: 850, steps: [1,1,1,1,1,1,1,1] }
+const DAW_ROWS = [
+  { label: 'Kick', freq: 92, cells: [1,0,0,1,0,0,1,0] },
+  { label: 'Snare', freq: 230, cells: [0,0,1,0,0,0,1,0] },
+  { label: 'Hi-Hat', freq: 860, cells: [1,1,1,1,1,1,1,1] },
+  { label: 'Lead Synth', freq: 392, cells: [1,0,1,0,0,1,0,1] }
 ];
-let beatOn = false, beatTimer = null, col = 0;
+let dawRunning = false, dawLoop = null, dawStep = 0;
 
-function renderBeat() {
-  $('#beatGrid').innerHTML = PADS.map((p, r) => `
-    <div class="beat-line">
-      <strong>${p.name}</strong>
-      ${p.steps.map((v, c) => `<button type="button" class="pad ${v ? 'on' : ''}" data-pad="${r}-${c}"></button>`).join('')}
+function renderDaw() {
+  $('#dawTracks').innerHTML = DAW_ROWS.map((r, ri) => `
+    <div class="daw-row">
+      <span class="daw-label">${r.label}</span>
+      ${r.cells.map((on, ci) => `<button type="button" class="daw-step ${on ? 'on' : ''}" data-ri="${ri}" data-ci="${ci}"></button>`).join('')}
     </div>
   `).join('');
 }
 
-$('#beatGrid').onclick = e => {
-  const pad = e.target.closest('[data-pad]');
-  if (!pad) return;
-  const [r, c] = pad.dataset.pad.split('-').map(Number);
-  PADS[r].steps[c] = PADS[r].steps[c] ? 0 : 1;
-  pad.classList.toggle('on');
+$('#dawTracks').onclick = e => {
+  const stepBtn = e.target.closest('.daw-step');
+  if (!stepBtn) return;
+  const ri = Number(stepBtn.dataset.ri), ci = Number(stepBtn.dataset.ci);
+  DAW_ROWS[ri].cells[ci] = DAW_ROWS[ri].cells[ci] ? 0 : 1;
+  stepBtn.classList.toggle('on');
 };
 
-$('#beatToggle').onclick = () => {
-  if (beatOn) { clearInterval(beatTimer); beatOn = false; $('#beatToggle').textContent = '▶ Lecture'; return; }
-  if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-  if (ctx.state === 'suspended') ctx.resume();
-  beatOn = true;
-  $('#beatToggle').textContent = '⏸ Stop';
-  beatTimer = setInterval(() => {
-    document.querySelectorAll('.pad').forEach(el => el.classList.toggle('now', Number(el.dataset.pad.split('-')[1]) === col));
-    PADS.forEach(p => {
-      if (p.steps[col]) {
-        const o = ctx.createOscillator(), g = ctx.createGain();
-        o.frequency.value = p.hz;
-        g.gain.setValueAtTime(0.12, ctx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
-        o.connect(g); g.connect(ctx.destination);
-        o.start(); o.stop(ctx.currentTime + 0.15);
+$('#transportBtn').onclick = () => {
+  if (dawRunning) { clearInterval(dawLoop); dawRunning = false; $('#transportBtn').textContent = '▶ Lecture Studio (115 BPM)'; return; }
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  dawRunning = true;
+  $('#transportBtn').textContent = '⏸ Stop Studio';
+  dawLoop = setInterval(() => {
+    document.querySelectorAll('.daw-step').forEach(el => el.classList.toggle('hit', Number(el.dataset.ci) === dawStep));
+    DAW_ROWS.forEach(r => {
+      if (r.cells[dawStep]) {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.frequency.value = r.freq;
+        g.gain.setValueAtTime(0.14, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.16);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime + 0.17);
       }
     });
-    col = (col + 1) % 8;
-  }, 265);
+    dawStep = (dawStep + 1) % 8;
+  }, 260);
 };
+$('#resetGridBtn').onclick = () => { DAW_ROWS.forEach(r => r.cells.fill(0)); renderDaw(); };
 
-function renderAll() {
-  const q = ($('#searchBox').value || '').toLowerCase().trim();
-  const vids = videosList.filter(x => !q || x.title.toLowerCase().includes(q));
-  const cardHTML = (x, idx) => `
-    <div class="media-card">
-      <div class="media-thumb" style="background-image:url('${x.cover_url || 'IMG_1894.jpeg'}')">
-        <span class="badge">${x.category || 'Vidéo'}</span>
-        ${x.is_premium ? '<span class="badge vip">PASS+</span>' : ''}
+function renderViews() {
+  const q = $('#globalSearch').value.toLowerCase().trim();
+  const match = item => {
+    const okF = activeFilter === 'ALL' || item.cat === activeFilter || (activeFilter === 'Gratuit' && item.free);
+    const okQ = !q || item.title.toLowerCase().includes(q) || (item.artist || '').toLowerCase().includes(q);
+    return okF && okQ;
+  };
+
+  const posterCard = v => `
+    <article class="card-item">
+      <div class="card-thumb">
+        <img src="${v.cover}" alt="${esc(v.title)}" />
+        <span class="b-accent">${esc(v.tag)}</span>
       </div>
-      <div class="media-body">
-        <strong>${x.title}</strong>
-        <div class="muted" style="margin-bottom:8px">${x.artist || ''}</div>
-        <button class="btn primary" data-vidx="${idx}">▶ Regarder</button>
+      <div class="card-body">
+        <div>
+          <strong>${esc(v.title)}</strong>
+          <small>${esc(v.cat)}</small>
+        </div>
+        <div class="hero-cta-row">
+          <button class="cta-pill" style="padding:6px 12px;font-size:11px" data-open-video="${v.id}">▶ Lire</button>
+          <button class="ghost-pill" style="padding:6px 10px;font-size:11px" data-toggle-fav="${v.id}">${watchlist.includes(v.id) ? '★' : '+'}</button>
+        </div>
       </div>
-    </div>
+    </article>
   `;
-  $('#homeCards').innerHTML = vids.map(cardHTML).join('');
-  $('#cinemaCards').innerHTML = vids.map(cardHTML).join('');
 
-  $('#galleryGrid').innerHTML = GALLERY.map(g => `
-    <div class="gal-box" style="--img:url('${g.img}')"><span>${g.title}</span></div>
-  `).join('');
+  const vids = CATALOG_VIDEOS.filter(match);
+  $('#cinemaRail').innerHTML = vids.map(posterCard).join('');
+  $('#fullVideoGrid').innerHTML = CATALOG_VIDEOS.map(posterCard).join('');
+  $('#mtab-clips').innerHTML = CATALOG_VIDEOS.map(posterCard).join('');
+  $('#watchlistGrid').innerHTML = CATALOG_VIDEOS.filter(v => watchlist.includes(v.id)).map(posterCard).join('') || '<p style="color:var(--muted)">Aucun élément dans la Watchlist.</p>';
 
-  $('#musicList').innerHTML = tracksList.map((t, i) => `
-    <div class="track-row">
-      <div>
-        <strong>${t.title}</strong> ${t.is_premium ? '<span class="badge vip">PASS+</span>' : ''}
-        <div class="muted">${t.artist}</div>
+  const musicHTML = CATALOG_MUSIC.filter(match).map((m, i) => {
+    const active = currentIdx === i && isPlaying;
+    return `
+      <div class="m-card ${active ? 'playing' : ''}">
+        <div class="m-thumb" data-play-idx="${i}">
+          <img src="${m.cover}" alt="" />
+          <span>${active ? '⏸' : '▶'}</span>
+        </div>
+        <div class="m-meta">
+          <strong>${esc(m.title)}</strong>
+          <small>${esc(m.artist)}</small>
+        </div>
+        <button class="ghost-pill" style="padding:6px 11px;font-size:11px" data-play-idx="${i}">${active ? 'En cours' : 'Écouter'}</button>
       </div>
-      <button class="btn primary" data-track="${i}">▶ Écouter</button>
+    `;
+  }).join('');
+
+  $('#homeMusicGrid').innerHTML = musicHTML;
+  $('#mtab-list').innerHTML = musicHTML;
+
+  const liveHTML = LIVE_GALLERY.map(g => `
+    <div class="g-tile">
+      <img src="${g.img}" alt="${esc(g.title)}" />
+      <div class="g-cap">
+        <span class="eyebrow">${esc(g.sub)}</span>
+        <strong>${esc(g.title)}</strong>
+      </div>
     </div>
   `).join('');
+
+  $('#liveRail').innerHTML = liveHTML;
+  $('#fullLiveGrid').innerHTML = liveHTML;
 }
 
-document.addEventListener('click', e => {
-  const tabBtn = e.target.closest('[data-tab]');
-  const vBtn = e.target.closest('[data-vidx]');
-  const tBtn = e.target.closest('[data-track]');
-  if (tabBtn) showTab(tabBtn.dataset.tab);
-  if (vBtn) openVideoItem(videosList[Number(vBtn.dataset.vidx)]);
-  if (tBtn) startTrack(Number(tBtn.dataset.track));
+$('#alphaGrid').innerHTML = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(ch => `<button type="button" data-az="${ch}">${ch}</button>`).join('');
+
+document.addEventListener('click', async e => {
+  const secBtn = e.target.closest('[data-section]');
+  const stepBtn = e.target.closest('[data-scroll]');
+  const filterBtn = e.target.closest('.f-chip');
+  const playBtn = e.target.closest('[data-play-idx]');
+  const vidBtn = e.target.closest('[data-open-video]');
+  const favBtn = e.target.closest('[data-toggle-fav]');
+  const azBtn = e.target.closest('[data-az]');
+  const subtabBtn = e.target.closest('.subtab');
+  const planBtn = e.target.closest('.pick-plan');
+  const modeBtn = e.target.closest('.mode-btn');
+
+  if (secBtn) { e.preventDefault(); goSection(secBtn.dataset.section); }
+  else if (stepBtn) {
+    const rail = document.getElementById(stepBtn.dataset.scroll);
+    if (rail) rail.scrollLeft += Number(stepBtn.dataset.dir) * 320;
+  } else if (filterBtn) {
+    document.querySelectorAll('.f-chip').forEach(c => c.classList.remove('active'));
+    filterBtn.classList.add('active');
+    activeFilter = filterBtn.dataset.filter;
+    renderViews();
+  } else if (playBtn) playTrack(Number(playBtn.dataset.playIdx));
+  else if (vidBtn) {
+    const v = CATALOG_VIDEOS.find(x => x.id === vidBtn.dataset.openVideo);
+    if (v) launchClip(v.frames, v.title);
+  } else if (favBtn) {
+    const id = favBtn.dataset.toggleFav;
+    watchlist = watchlist.includes(id) ? watchlist.filter(x => x !== id) : [...watchlist, id];
+    localStorage.setItem('gw_watchlist', JSON.stringify(watchlist));
+    notify('Watchlist mise à jour');
+    renderViews();
+  } else if (azBtn) {
+    $('#globalSearch').value = azBtn.dataset.az;
+    renderViews();
+  } else if (subtabBtn) {
+    document.querySelectorAll('.subtab').forEach(t => t.classList.remove('active'));
+    subtabBtn.classList.add('active');
+    const target = subtabBtn.dataset.mtab;
+    $('#mtab-list').hidden = target !== 'list';
+    $('#mtab-clips').hidden = target !== 'clips';
+    $('#mtab-bio').hidden = target !== 'bio';
+  } else if (planBtn) {
+    const p = planBtn.dataset.plan;
+    $('#planChip').textContent = p === 'free' ? 'Pass Gratuit' : p === 'plus' ? 'Pass Wangakotan+' : 'Pass Créateur';
+    notify(`Formule sélectionnée : ${$('#planChip').textContent}`);
+    if (sb && currentUser) {
+      const { data } = await sb.functions.invoke('create-checkout', {
+        body: { plan: p, successUrl: location.href, cancelUrl: location.href }
+      });
+      if (data?.url) location.href = data.url;
+    }
+  } else if (modeBtn) {
+    document.querySelectorAll('.mode-btn').forEach(m => m.classList.remove('active'));
+    modeBtn.classList.add('active');
+    const m = modeBtn.dataset.mode;
+    goSection(m === 'creator' ? 'studio' : m === 'vip' ? 'account' : 'home');
+  }
 });
 
-$('#heroLaunch').onclick = () => openVideoItem(videosList[0]);
-let customImg = 'IMG_1899.jpeg';
-$('#imgUpload').onchange = e => { if (e.target.files[0]) customImg = URL.createObjectURL(e.target.files[0]); };
-$('#makeClipBtn').onclick = () => openVideoItem({ title: $('#clipTitle').value || 'Clip GAR', cover_url: customImg, is_premium: false });
-$('#videoUpload').onchange = e => {
-  const f = e.target.files[0];
-  if (!f) return;
-  openVideoItem({ title: f.name, public_url: URL.createObjectURL(f), is_premium: false });
+$('#buildClipBtn').onclick = () => {
+  const presets = {
+    stage: ['IMG_1894.jpeg', 'IMG_1893.jpeg', 'IMG_1890.jpeg', 'IMG_1891.jpeg'],
+    night: ['IMG_1899.jpeg', 'IMG_1897.jpeg', 'IMG_1895.jpeg', 'IMG_1898.jpeg', 'IMG_1900.jpeg'],
+    mix: LIVE_GALLERY.map(x => x.img)
+  };
+  launchClip(presets[$('#clipPresetSelect').value] || presets.stage, $('#clipTitleInput').value.trim() || 'Clip GAR');
 };
 
-$('#saveSbCfg').onclick = async () => {
-  const u = $('#sbUrlInput').value.trim();
-  const k = $('#sbKeyInput').value.trim();
-  localStorage.setItem('gar_sb_url', u);
-  localStorage.setItem('gar_sb_key', k);
-  initSupabase(u, k);
-  await refreshSession();
-  alert('Connexion Supabase enregistrée.');
+$('#localVideoFile').onchange = e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (clipInterval) clearInterval(clipInterval);
+  $('#clipCanvas').hidden = true; $('#cinemaOverlay').hidden = true;
+  const vp = $('#mainVideoPlayer'); vp.hidden = false; vp.src = URL.createObjectURL(file); vp.play();
 };
 
-$('#searchBox').oninput = renderAll;
-$('#sbUrlInput').value = DEFAULT_SB_URL;
-$('#sbKeyInput').value = DEFAULT_SB_KEY;
+$('#vaultForm').onsubmit = async e => {
+  e.preventDefault();
+  const files = [...$('#vaultFiles').files];
+  if (!files.length) return;
+  for (const f of files) {
+    const buf = await f.arrayBuffer();
+    const digest = await crypto.subtle.digest('SHA-256', buf);
+    const hex = [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
+    const title = $('#vaultTitle').value.trim() || f.name.replace(/\.[^.]+$/, '');
+    const url = URL.createObjectURL(f);
+    if (f.type.startsWith('video/')) {
+      CATALOG_VIDEOS.unshift({ id: 'u-' + Date.now() + Math.random(), cat: 'Cinéma', title, tag: 'IMPORT', free: true, cover: 'IMG_1894.jpeg', frames: ['IMG_1894.jpeg'], desc: title });
+    } else {
+      CATALOG_MUSIC.unshift({ id: 'u-' + Date.now() + Math.random(), cat: 'Musique', title, artist: 'Import Local', cover: 'IMG_1899.jpeg', freq: 330, free: true, audioUrl: url });
+    }
+    $('#proofOutput').innerHTML = `<strong>Titre :</strong> ${esc(title)}<br><strong>SHA-256 :</strong> ${hex}`;
+    $('#vaultList').innerHTML += `<div style="padding:6px 0;border-top:1px solid var(--line);font-size:12px">${esc(title)} · <code>${hex.slice(0, 12)}…</code></div>`;
+  }
+  $('#vaultFiles').value = '';
+  notify('Fichier ajouté et certifié');
+  renderViews();
+};
 
-renderBeat();
-if (initSupabase(DEFAULT_SB_URL, DEFAULT_SB_KEY)) refreshSession();
-else renderAll();
+$('#btnSignUp').onclick = async () => {
+  if (!sb) return ($('#authMsg').textContent = 'Ajoutez vos identifiants Supabase ci-dessous pour activer le compte cloud.');
+  const { error } = await sb.auth.signUp({
+    email: $('#authEmail').value.trim(),
+    password: $('#authPass').value,
+    options: { data: { display_name: $('#authName').value.trim() } }
+  });
+  $('#authMsg').textContent = error ? error.message : 'Compte créé.';
+};
+$('#btnSignIn').onclick = async () => {
+  if (!sb) return ($('#authMsg').textContent = 'Ajoutez vos identifiants Supabase ci-dessous.');
+  const { data, error } = await sb.auth.signInWithPassword({ email: $('#authEmail').value.trim(), password: $('#authPass').value });
+  if (error) $('#authMsg').textContent = error.message;
+  else { currentUser = data.user; $('#loggedOutBox').hidden = true; $('#loggedInBox').hidden = false; $('#userEmailLabel').textContent = currentUser.email; }
+};
+$('#btnSignOut').onclick = async () => { if (sb) await sb.auth.signOut(); currentUser = null; $('#loggedOutBox').hidden = false; $('#loggedInBox').hidden = true; };
+$('#saveCfgBtn').onclick = () => {
+  localStorage.setItem('gw_sb_url', $('#cfgUrl').value.trim());
+  localStorage.setItem('gw_sb_key', $('#cfgKey').value.trim());
+  notify('Configuration enregistrée');
+};
+
+$('#heroWatchBtn').onclick = () => launchClip(['IMG_1894.jpeg', 'IMG_1899.jpeg', 'IMG_1893.jpeg'], 'GAR Wangakotan — À la une');
+$('#heroInfoBtn').onclick = () => goSection('music');
+$('#cpLaunchBtn').onclick = () => launchClip(['IMG_1894.jpeg', 'IMG_1899.jpeg', 'IMG_1893.jpeg'], $('#cpTitle').textContent);
+$('#cpSaveBtn').onclick = () => notify('Ajouté à la Watchlist');
+$('#openDrawer').onclick = () => $('#sidebar').classList.add('open');
+$('#closeDrawer').onclick = () => $('#sidebar').classList.remove('open');
+$('#globalSearch').oninput = renderViews;
+
+renderDaw();
+renderViews();
