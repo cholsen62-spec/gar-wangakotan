@@ -1,480 +1,383 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s || '').replace(/[&<>"]/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[m]));
-const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 
-const MUSIC_DB = [
-  { id: 'm1', title: 'Symphonie des Continents', artist: 'Olsen TCHIBINDA & Ngomo', region: 'Afrique', cover: 'IMG_1899.jpeg', freq: 261.6 },
-  { id: 'm2', title: 'Ombre de lumière', artist: 'Olsen TCHIBINDA', region: 'Afrique', cover: 'IMG_1897.jpeg', freq: 293.7 },
-  { id: 'm3', title: 'Nuit Électrique & Scène', artist: 'GAR Live Collective', region: 'Europe', cover: 'IMG_1894.jpeg', freq: 329.6 },
-  { id: 'm4', title: 'Kyoto Midnight Koto', artist: 'Kenji Sato (Tokyo)', region: 'Asie', cover: 'IMG_1893.jpeg', freq: 349.2 },
-  { id: 'm5', title: 'Festival des Lumières', artist: 'Sofia Reyes', region: 'Europe', cover: 'IMG_1890.jpeg', freq: 392.0 },
-  { id: 'm6', title: 'Carnaval & Rythmes du Sud', artist: 'Mateus Silva', region: 'Amériques', cover: 'IMG_1895.jpeg', freq: 440.0 },
-  { id: 'm7', title: 'Terrasse d’Amis & Soul', artist: 'Olsen TCHIBINDA', region: 'Amériques', cover: 'IMG_1896.jpeg', freq: 493.9 },
-  { id: 'm8', title: 'Club Neon Groove', artist: 'DJ & Collective', region: 'Europe', cover: 'IMG_1898.jpeg', freq: 277.2 }
-].map(x => ({ ...x, audioUrl: null, cert: null }));
-
-const VIDEO_DB = [
-  { id: 'v1', type: 'cinema', title: 'GAR Night Concert — Scène Néon', tag: 'CONCERT · HD', region: 'Europe', cover: 'IMG_1894.jpeg', clipImgs: ['IMG_1894.jpeg', 'IMG_1893.jpeg', 'IMG_1890.jpeg'], synopsis: 'Ambiance concert live, projecteurs et foule en mouvement. Produit par GAR Universe (T.C.O).' },
-  { id: 'v2', type: 'cinema', title: 'Soirée Rythme & Danse', tag: 'LIVE CLIP · HD', region: 'Afrique', cover: 'IMG_1899.jpeg', clipImgs: ['IMG_1899.jpeg', 'IMG_1897.jpeg', 'IMG_1895.jpeg'], synopsis: 'Énergie de la danse et lumières chaudes en soirée.' },
-  { id: 'v3', type: 'anime', title: 'SPIRIT-VERSE : Épisode 1', tag: 'ANIME · VOSTFR', region: 'Asie', cover: 'IMG_1891.jpeg', clipImgs: ['IMG_1891.jpeg', 'IMG_1890.jpeg', 'IMG_1893.jpeg'], synopsis: 'Aventure visuelle et musicale au cœur de l’univers SPIRIT-VERSE.' },
-  { id: 'v4', type: 'cinema', title: 'Garden Session & Amis', tag: 'GRATUIT · HD', region: 'Amériques', cover: 'IMG_1896.jpeg', clipImgs: ['IMG_1896.jpeg', 'IMG_1899.jpeg', 'IMG_1898.jpeg'], synopsis: 'Moment convivial en plein air et partage musical.' },
-  { id: 'v5', type: 'anime', title: 'Neon Pulse Club Chronicle', tag: 'ANIME · 10+', region: 'Asie', cover: 'IMG_1898.jpeg', clipImgs: ['IMG_1898.jpeg', 'IMG_1894.jpeg', 'IMG_1897.jpeg'], synopsis: 'Chronique visuelle nocturne sur la piste de danse.' },
-  { id: 'v6', type: 'cinema', title: 'Confetti & Grande Scène', tag: 'FESTIVAL · HD', region: 'Europe', cover: 'IMG_1895.jpeg', clipImgs: ['IMG_1895.jpeg', 'IMG_1891.jpeg', 'IMG_1890.jpeg'], synopsis: 'Final de festival avec confettis et scène lumineuse.' }
+const CATALOG_VIDEOS = [
+  { id: 'v1', cat: 'Cinéma', title: 'GAR Night Concert — Scène Néon', tag: '4K · LIVE', free: false, cover: './IMG_1894.jpeg', frames: ['./IMG_1894.jpeg', './IMG_1893.jpeg', './IMG_1890.jpeg'], desc: 'Projection live, faisceaux lumineux et ambiance scène.' },
+  { id: 'v2', cat: 'Anime', title: 'SPIRIT-VERSE : Épisode 1', tag: 'ANIME · VOSTFR', free: true, cover: './IMG_1891.jpeg', frames: ['./IMG_1891.jpeg', './IMG_1890.jpeg', './IMG_1893.jpeg'], desc: 'Premier chapitre visuel de l’univers SPIRIT-VERSE.' },
+  { id: 'v3', cat: 'Live', title: 'Soirée Rythme & Danse', tag: 'SOIRÉE · HD', free: false, cover: './IMG_1899.jpeg', frames: ['./IMG_1899.jpeg', './IMG_1897.jpeg', './IMG_1895.jpeg'], desc: 'Capture d’ambiance nocturne et danse.' },
+  { id: 'v4', cat: 'Cinéma', title: 'Garden Session & Rencontres', tag: 'GRATUIT · HD', free: true, cover: './IMG_1896.jpeg', frames: ['./IMG_1896.jpeg', './IMG_1899.jpeg', './IMG_1898.jpeg'], desc: 'Session musicale conviviale en plein air.' },
+  { id: 'v5', cat: 'Anime', title: 'Neon Pulse Club Chronicle', tag: 'ANIME · 10+', free: false, cover: './IMG_1898.jpeg', frames: ['./IMG_1898.jpeg', './IMG_1894.jpeg', './IMG_1897.jpeg'], desc: 'Épisode nocturne sous les boules à facettes.' },
+  { id: 'v6', cat: 'Live', title: 'Confetti & Grande Scène', tag: 'FESTIVAL · HD', free: true, cover: './IMG_1895.jpeg', frames: ['./IMG_1895.jpeg', './IMG_1891.jpeg', './IMG_1890.jpeg'], desc: 'Final festif et lumière scénique.' }
 ];
 
-const MANGA_DB = [
-  {
-    title: 'SPIRIT-VERSE — Chapitre 1 : L’Énergie de la Scène',
-    pages: [
-      { img: 'IMG_1894.jpeg', text: 'Planche 1 — Les projecteurs s’allument sur la grande scène et l’énergie monte.' },
-      { img: 'IMG_1899.jpeg', text: 'Planche 2 — Le rythme entraîne le public dans un mouvement collectif.' }
-    ]
-  },
-  {
-    title: 'GAR Night — Chapitre 2 : Lumière & Rythme',
-    pages: [
-      { img: 'IMG_1897.jpeg', text: 'Planche 1 — Reflets violets et or sous la musique.' },
-      { img: 'IMG_1896.jpeg', text: 'Planche 2 — Retrouvailles et partage autour de la création.' }
-    ]
-  }
+const CATALOG_MUSIC = [
+  { id: 'm1', cat: 'Musique', title: 'Symphonie des Continents', artist: 'Olsen TCHIBINDA', cover: './IMG_1899.jpeg', freq: 261.6, free: true },
+  { id: 'm2', cat: 'Musique', title: 'Ombre de lumière', artist: 'Olsen TCHIBINDA', cover: './IMG_1897.jpeg', freq: 293.7, free: true },
+  { id: 'm3', cat: 'Musique', title: 'Nuit Électrique & Scène', artist: 'GAR Collective', cover: './IMG_1894.jpeg', freq: 329.6, free: false },
+  { id: 'm4', cat: 'Musique', title: 'Kyoto Midnight Koto', artist: 'Kenji Sato', cover: './IMG_1893.jpeg', freq: 349.2, free: false },
+  { id: 'm5', cat: 'Musique', title: 'Festival des Lumières', artist: 'Sofia Reyes', cover: './IMG_1890.jpeg', freq: 392.0, free: true },
+  { id: 'm6', cat: 'Musique', title: 'Carnaval & Rythmes du Sud', artist: 'Mateus Silva', cover: './IMG_1895.jpeg', freq: 440.0, free: false }
+].map(x => ({ ...x, audioUrl: null }));
+
+const LIVE_GALLERY = [
+  { title: 'Scène Lumière & Foule', sub: 'Concert & Live', img: './IMG_1894.jpeg' },
+  { title: 'Soirée Dorée & Danse', sub: 'Rythme & Mouvement', img: './IMG_1899.jpeg' },
+  { title: 'Fumée & Projecteurs', sub: 'Festival Nocturne', img: './IMG_1893.jpeg' },
+  { title: 'Ambiance Club', sub: 'Soirée & Mix', img: './IMG_1898.jpeg' },
+  { title: 'Confettis & Célébration', sub: 'Scène Live', img: './IMG_1895.jpeg' },
+  { title: 'Reflets Néon', sub: 'Visuel & Son', img: './IMG_1897.jpeg' },
+  { title: 'Faisceaux Bleus', sub: 'Spectacle', img: './IMG_1890.jpeg' },
+  { title: 'Mains Levées', sub: 'Public & Scène', img: './IMG_1891.jpeg' },
+  { title: 'Session entre Amis', sub: 'Convivialité', img: './IMG_1896.jpeg' },
+  { title: 'Tropical Night', sub: 'Ambiance Soirée', img: './IMG_1900.jpeg' }
 ];
 
-const CULTURES = [
-  { title: 'Scène Lumière & Foule', origin: 'Concert & Live', img: 'IMG_1894.jpeg' },
-  { title: 'Soirée Dorée & Danse', origin: 'Musique & Mouvement', img: 'IMG_1899.jpeg' },
-  { title: 'Fumée & Projecteurs', origin: 'Festival Nocturne', img: 'IMG_1893.jpeg' },
-  { title: 'Ambiance Club & Boules à Facettes', origin: 'Soirée & Mix', img: 'IMG_1898.jpeg' },
-  { title: 'Confettis & Célébration', origin: 'Scène Internationale', img: 'IMG_1895.jpeg' },
-  { title: 'Reflets Néon & Rythme', origin: 'Création Visuelle', img: 'IMG_1897.jpeg' },
-  { title: 'Faisceaux Bleus & Scène', origin: 'Spectacle Live', img: 'IMG_1890.jpeg' },
-  { title: 'Mains Levées & Émotion', origin: 'Public Mondial', img: 'IMG_1891.jpeg' },
-  { title: 'Soirée Conviviale', origin: 'Rencontres & Arts', img: 'IMG_1896.jpeg' },
-  { title: 'Palmiers & Fête Nocturne', origin: 'Tropical Night', img: 'IMG_1900.jpeg' }
-];
-
-let watchlist = JSON.parse(localStorage.getItem('gar_watchlist') || '["v1","v3"]');
 let activeFilter = 'ALL';
-let curTrack = 0;
-let playing = false;
-const audioEl = new Audio();
+let watchlist = JSON.parse(localStorage.getItem('gw_watchlist') || '["v1","v2"]');
+let currentIdx = 0;
+let isPlaying = false;
 let audioCtx = null;
-let synthLoop = null;
-let clipTimer = null;
+let synthTimer = null;
+let clipInterval = null;
+const playerAudio = new Audio();
 
-function stopSynth() { if (synthLoop) { clearInterval(synthLoop); synthLoop = null; } }
-function startSynth(freq) {
-  stopSynth();
+function notify(msg) {
+  const el = $('#snackbar');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+function goSection(name) {
+  document.querySelectorAll('.page-view').forEach(v => v.hidden = v.id !== `sec-${name}`);
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.section === name));
+  $('#sidebar').classList.remove('open');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function stopTone() {
+  if (synthTimer) { clearInterval(synthTimer); synthTimer = null; }
+}
+
+function startTone(freq) {
+  stopTone();
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
-    const notes = [1, 1.25, 1.5, 1.875, 1.5, 1.25];
-    let i = 0;
-    const tick = () => {
-      if (!playing) return;
-      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-      o.type = 'triangle';
-      o.frequency.value = freq * notes[i % notes.length];
-      g.gain.setValueAtTime(0.08, audioCtx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.44);
-      o.connect(g); g.connect(audioCtx.destination);
-      o.start(); o.stop(audioCtx.currentTime + 0.45);
-      i++;
+    const ratios = [1, 1.25, 1.5, 1.875, 1.5, 1.25];
+    let step = 0;
+    const pulse = () => {
+      if (!isPlaying) return;
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.value = freq * ratios[step % ratios.length];
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.44);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.45);
+      step++;
     };
-    tick();
-    synthLoop = setInterval(tick, 470);
+    pulse();
+    synthTimer = setInterval(pulse, 470);
   } catch (e) {}
 }
 
-function playMusic(idx) {
-  const t = MUSIC_DB[idx];
-  if (!t) return;
-  curTrack = idx;
-  $('#pdTitle').textContent = t.title;
-  $('#pdArtist').textContent = `${t.artist} · ${t.region}`;
-  $('#pdImg').src = t.cover;
-  audioEl.pause(); stopSynth();
-  if (t.audioUrl) {
-    audioEl.src = t.audioUrl;
-    audioEl.play();
-    playing = true;
+function playTrack(index) {
+  const item = CATALOG_MUSIC[index];
+  if (!item) return;
+  currentIdx = index;
+  $('#dockTitle').textContent = item.title;
+  $('#dockArtist').textContent = item.artist;
+  $('#dockArt').src = item.cover;
+  playerAudio.pause();
+  stopTone();
+  if (item.audioUrl) {
+    playerAudio.src = item.audioUrl;
+    playerAudio.play();
   } else {
-    playing = true;
-    startSynth(t.freq);
-    toast(`Lecture : ${t.title}`);
+    startTone(item.freq);
   }
-  $('#pdPlay').textContent = '⏸';
-  renderAll();
+  isPlaying = true;
+  $('#dockPlay').textContent = '⏸';
+  $('#eqBars').classList.add('active');
+  renderViews();
 }
 
-function runAnimatedVideo(imgs, title) {
-  switchView('cinema');
-  const canvas = $('#generatedVideoCanvas');
-  const video = $('#theaterVideo');
-  const overlay = $('#theaterOverlay');
-  video.style.display = 'none';
-  overlay.style.display = 'none';
-  canvas.style.display = 'block';
-  if (clipTimer) clearInterval(clipTimer);
-  if (!playing) playMusic(curTrack);
+$('#dockPlay').onclick = () => {
+  if (isPlaying) {
+    playerAudio.pause(); stopTone(); isPlaying = false;
+    $('#dockPlay').textContent = '▶'; $('#eqBars').classList.remove('active');
+    renderViews();
+  } else playTrack(currentIdx);
+};
+$('#dockPrev').onclick = () => playTrack((currentIdx - 1 + CATALOG_MUSIC.length) % CATALOG_MUSIC.length);
+$('#dockNext').onclick = () => playTrack((currentIdx + 1) % CATALOG_MUSIC.length);
+
+function launchClip(frames, title) {
+  goSection('cinema');
+  const canvas = $('#clipCanvas');
+  const vid = $('#mainVideoPlayer');
+  const overlay = $('#cinemaOverlay');
+  vid.hidden = true;
+  overlay.hidden = true;
+  canvas.hidden = false;
+  if (clipInterval) clearInterval(clipInterval);
+  if (!isPlaying) playTrack(currentIdx);
 
   const ctx = canvas.getContext('2d');
-  const loaded = imgs.map(src => { const im = new Image(); im.src = src; return im; });
-  let step = 0;
+  const imgs = frames.map(src => { const i = new Image(); i.src = src; return i; });
+  let tick = 0;
 
-  const drawFrame = () => {
-    const im = loaded[step % loaded.length];
-    const scale = 1 + (step % 10) * 0.015;
-    ctx.fillStyle = '#0c0b10';
+  const paint = () => {
+    const im = imgs[tick % imgs.length];
+    const zoom = 1 + (tick % 8) * 0.015;
+    ctx.fillStyle = '#09090d';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     if (im.complete && im.naturalWidth) {
-      const w = canvas.width * scale, h = canvas.height * scale;
-      ctx.globalAlpha = 0.72;
+      const w = canvas.width * zoom, h = canvas.height * zoom;
+      ctx.globalAlpha = 0.75;
       ctx.drawImage(im, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
       ctx.globalAlpha = 1;
     }
-    ctx.fillStyle = 'rgba(12,11,16,0.55)';
-    ctx.fillRect(0, canvas.height - 90, canvas.width, 90);
-    ctx.fillStyle = '#f4dca9';
-    ctx.font = 'bold 26px Manrope, sans-serif';
-    ctx.fillText(title, 28, canvas.height - 46);
-    ctx.fillStyle = '#dcd6e8';
-    ctx.font = '15px DM Sans, sans-serif';
-    ctx.fillText('GAR UNIVERSE STUDIO · T.C.O', 28, canvas.height - 20);
-    step++;
+    ctx.fillStyle = 'rgba(9,9,13,0.6)';
+    ctx.fillRect(0, canvas.height - 84, canvas.width, 84);
+    ctx.fillStyle = '#e0be7c';
+    ctx.font = 'bold 24px Syne, sans-serif';
+    ctx.fillText(title, 26, canvas.height - 44);
+    ctx.fillStyle = '#e6e1f2';
+    ctx.font = '14px Instrument Sans, sans-serif';
+    ctx.fillText('GAR WANGAKOTAN · STUDIO CLIP', 26, canvas.height - 18);
+    tick++;
   };
 
-  drawFrame();
-  clipTimer = setInterval(drawFrame, 650);
-  toast(`Vidéo lancée : ${title}`);
+  paint();
+  clipInterval = setInterval(paint, 650);
 }
 
-$('#createVideoBtn').onclick = () => {
-  const title = $('#vidGenTitle').value.trim() || 'GAR Video Clip';
-  const theme = $('#vidGenTheme').value;
-  const sets = {
-    concert: ['IMG_1894.jpeg', 'IMG_1893.jpeg', 'IMG_1890.jpeg', 'IMG_1891.jpeg'],
-    party: ['IMG_1899.jpeg', 'IMG_1897.jpeg', 'IMG_1895.jpeg', 'IMG_1898.jpeg', 'IMG_1900.jpeg'],
-    world: ['IMG_1896.jpeg', 'IMG_1894.jpeg', 'IMG_1899.jpeg']
-  };
-  runAnimatedVideo(sets[theme] || sets.concert, title);
-};
-
-$('#thGenClipBtn').onclick = () => {
-  const item = VIDEO_DB.find(v => v.title === $('#thTitle').textContent) || VIDEO_DB[0];
-  runAnimatedVideo(item.clipImgs || ['IMG_1894.jpeg', 'IMG_1899.jpeg'], item.title);
-};
-
-$('#pdPlay').onclick = () => {
-  if (playing) { audioEl.pause(); stopSynth(); playing = false; $('#pdPlay').textContent = '▶'; renderAll(); }
-  else playMusic(curTrack);
-};
-$('#pdPrev').onclick = () => playMusic((curTrack - 1 + MUSIC_DB.length) % MUSIC_DB.length);
-$('#pdNext').onclick = () => playMusic((curTrack + 1) % MUSIC_DB.length);
-$('#pdDownload').onclick = () => {
-  const t = MUSIC_DB[curTrack];
-  if (t.audioUrl) { const a = document.createElement('a'); a.href = t.audioUrl; a.download = `${t.title}.mp3`; a.click(); }
-  else toast('Importez un fichier MP3/MP4 dans Studio pour le télécharger.');
-};
-audioEl.ontimeupdate = () => {
-  if (!audioEl.duration) return;
-  $('#pdSeek').value = (audioEl.currentTime / audioEl.duration) * 100;
-  const f = s => `${Math.floor(s / 60)}:${Math.floor(s % 60).toString().padStart(2, '0')}`;
-  $('#pdCur').textContent = f(audioEl.currentTime);
-  $('#pdDur').textContent = f(audioEl.duration);
-};
-$('#pdSeek').oninput = e => { if (audioEl.duration) audioEl.currentTime = (e.target.value / 100) * audioEl.duration; };
-
-const DRUMS = [
-  { name: 'Kick Afro', f: 90, steps: [1,0,0,1,0,0,1,0] },
-  { name: 'Snare', f: 220, steps: [0,0,1,0,0,0,1,0] },
-  { name: 'Hi-Hat', f: 880, steps: [1,1,1,1,1,1,1,1] },
-  { name: 'Synth Lead', f: 392, steps: [1,0,1,0,0,1,0,1] }
+// Séquenceur multipiste type Soundtrap
+const DAW_ROWS = [
+  { label: 'Kick', freq: 92, cells: [1,0,0,1,0,0,1,0] },
+  { label: 'Snare', freq: 230, cells: [0,0,1,0,0,0,1,0] },
+  { label: 'Hi-Hat', freq: 860, cells: [1,1,1,1,1,1,1,1] },
+  { label: 'Lead Synth', freq: 392, cells: [1,0,1,0,0,1,0,1] }
 ];
-let seqPlaying = false, seqTimer = null, seqCol = 0;
+let dawRunning = false, dawLoop = null, dawStep = 0;
 
-function renderSequencer() {
-  $('#sequencerBoard').innerHTML = DRUMS.map((row, r) => `
-    <div class="seq-row">
-      <span class="seq-label">${row.name}</span>
-      ${row.steps.map((on, c) => `<button type="button" class="seq-pad ${on ? 'on' : ''}" data-r="${r}" data-c="${c}"></button>`).join('')}
+function renderDaw() {
+  $('#dawTracks').innerHTML = DAW_ROWS.map((r, ri) => `
+    <div class="daw-row">
+      <span class="daw-label">${r.label}</span>
+      ${r.cells.map((on, ci) => `<button type="button" class="daw-step ${on ? 'on' : ''}" data-ri="${ri}" data-ci="${ci}"></button>`).join('')}
     </div>
   `).join('');
 }
 
-$('#sequencerBoard').onclick = e => {
-  const pad = e.target.closest('.seq-pad');
-  if (!pad) return;
-  const r = Number(pad.dataset.r), c = Number(pad.dataset.c);
-  DRUMS[r].steps[c] = DRUMS[r].steps[c] ? 0 : 1;
-  pad.classList.toggle('on');
+$('#dawTracks').onclick = e => {
+  const stepBtn = e.target.closest('.daw-step');
+  if (!stepBtn) return;
+  const ri = Number(stepBtn.dataset.ri), ci = Number(stepBtn.dataset.ci);
+  DAW_ROWS[ri].cells[ci] = DAW_ROWS[ri].cells[ci] ? 0 : 1;
+  stepBtn.classList.toggle('on');
 };
 
-$('#seqPlayBtn').onclick = () => {
-  if (seqPlaying) { clearInterval(seqTimer); seqPlaying = false; $('#seqPlayBtn').textContent = '▶ Lancer le Beat (112 BPM)'; return; }
+$('#transportBtn').onclick = () => {
+  if (dawRunning) { clearInterval(dawLoop); dawRunning = false; $('#transportBtn').textContent = '▶ Lecture Studio (115 BPM)'; return; }
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   if (audioCtx.state === 'suspended') audioCtx.resume();
-  seqPlaying = true;
-  $('#seqPlayBtn').textContent = '⏸ Arrêter le Beat';
-  seqTimer = setInterval(() => {
-    document.querySelectorAll('.seq-pad').forEach(p => p.classList.toggle('now', Number(p.dataset.c) === seqCol));
-    DRUMS.forEach(d => {
-      if (d.steps[seqCol]) {
+  dawRunning = true;
+  $('#transportBtn').textContent = '⏸ Stop Studio';
+  dawLoop = setInterval(() => {
+    document.querySelectorAll('.daw-step').forEach(el => el.classList.toggle('hit', Number(el.dataset.ci) === dawStep));
+    DAW_ROWS.forEach(r => {
+      if (r.cells[dawStep]) {
         const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-        o.frequency.value = d.f;
+        o.frequency.value = r.freq;
         g.gain.setValueAtTime(0.14, audioCtx.currentTime);
         g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.16);
         o.connect(g); g.connect(audioCtx.destination);
         o.start(); o.stop(audioCtx.currentTime + 0.17);
       }
     });
-    seqCol = (seqCol + 1) % 8;
+    dawStep = (dawStep + 1) % 8;
   }, 260);
 };
-$('#seqClearBtn').onclick = () => { DRUMS.forEach(d => d.steps.fill(0)); renderSequencer(); };
+$('#resetGridBtn').onclick = () => { DAW_ROWS.forEach(r => r.cells.fill(0)); renderDaw(); };
 
-const DB_NAME = 'gar_universe_v7';
-function openDB() {
-  return new Promise((res, rej) => {
-    const r = indexedDB.open(DB_NAME, 1);
-    r.onupgradeneeded = e => e.target.result.createObjectStore('works', { keyPath: 'id' });
-    r.onsuccess = () => res(r.result);
-    r.onerror = () => rej(r.error);
-  });
-}
-
-async function restoreWorks() {
-  try {
-    const db = await openDB();
-    const items = await new Promise(res => {
-      const r = db.transaction('works', 'readonly').objectStore('works').getAll();
-      r.onsuccess = () => res(r.result || []);
-    });
-    items.forEach(it => {
-      const url = it.blob ? URL.createObjectURL(it.blob) : null;
-      if (it.blob && it.blob.type.startsWith('video/')) {
-        VIDEO_DB.unshift({ id: it.id, type: 'cinema', title: it.title, tag: 'VIDÉO · IMPORTÉE', region: it.region, cover: 'IMG_1894.jpeg', videoUrl: url, synopsis: `Fichier certifié ${it.cert} par ${it.artist}.` });
-      } else {
-        const found = MUSIC_DB.find(m => m.id === it.id || norm(m.title) === norm(it.title));
-        if (found) { found.audioUrl = url; found.cert = it.cert; }
-        else MUSIC_DB.unshift({ id: it.id, title: it.title, artist: it.artist, region: it.region, cover: 'IMG_1899.jpeg', freq: 330, audioUrl: url, cert: it.cert });
-      }
-    });
-    $('#myLocalWorks').innerHTML = items.map(it => `<div style="padding:8px 0;border-top:1px solid var(--line);font-size:12px"><strong>${esc(it.title)}</strong> · ${esc(it.cert)}<br><small class="muted">SHA-256 : ${it.hash}</small></div>`).join('');
-    renderAll();
-  } catch (e) {}
-}
-
-$('#uploadForm').onsubmit = async e => {
-  e.preventDefault();
-  const files = [...$('#upFiles').files];
-  if (!files.length) return;
-  const sA = Number($('#sAuthor').value) || 0, sC = Number($('#sComp').value) || 0, sP = Number($('#sProd').value) || 0;
-  if (sA + sC + sP !== 100) return toast('Les parts doivent totaliser 100 %.');
-
-  const db = await openDB();
-  for (const f of files) {
-    const buf = await f.arrayBuffer();
-    const dig = await crypto.subtle.digest('SHA-256', buf);
-    const hash = [...new Uint8Array(dig)].map(b => b.toString(16).padStart(2, '0')).join('');
-    const cert = `GAR-${hash.slice(0, 8).toUpperCase()}`;
-    const title = ($('#upTitle').value.trim() && files.length === 1) ? $('#upTitle').value.trim() : f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
-    const artist = $('#upArtist').value.trim() || 'Olsen TCHIBINDA';
-    const region = $('#upRegion').value;
-    const id = 'w-' + Date.now() + Math.random().toString(36).slice(2, 5);
-
-    db.transaction('works', 'readwrite').objectStore('works').put({ id, title, artist, region, cert, hash, blob: f });
-    $('#certDisplay').innerHTML = `<strong>Certificat généré : ${cert}</strong><br>Œuvre : ${esc(title)}<br>SHA-256 : ${hash}`;
-  }
-  $('#upFiles').value = '';
-  toast(`${files.length} fichier(s) enregistré(s) et certifié(s) !`);
-  restoreWorks();
-};
-
-$('#wipeLocalBtn').onclick = async () => {
-  const db = await openDB();
-  db.transaction('works', 'readwrite').objectStore('works').clear();
-  location.reload();
-};
-
-function renderAll() {
-  const q = $('#searchInput').value.toLowerCase().trim();
+function renderViews() {
+  const q = $('#globalSearch').value.toLowerCase().trim();
   const match = item => {
-    const okF = activeFilter === 'ALL' || item.region === activeFilter || (activeFilter === 'Gratuit' && (item.tag || '').includes('GRATUIT'));
-    const okQ = !q || item.title.toLowerCase().includes(q) || (item.artist || '').toLowerCase().includes(q) || (item.region || '').toLowerCase().includes(q);
+    const okF = activeFilter === 'ALL' || item.cat === activeFilter || (activeFilter === 'Gratuit' && item.free);
+    const okQ = !q || item.title.toLowerCase().includes(q) || (item.artist || '').toLowerCase().includes(q);
     return okF && okQ;
   };
 
-  const tracksHTML = MUSIC_DB.map((t, idx) => ({ t, idx })).filter(({ t }) => match(t)).map(({ t, idx }) => {
-    const isAct = curTrack === idx && playing;
-    return `
-      <div class="track-card ${isAct ? 'active' : ''}">
-        <div class="tc-cover" data-play="${idx}">
-          <img src="${t.cover}" alt="" />
-          <span>${isAct ? '⏸' : '▶'}</span>
-        </div>
-        <div class="tc-meta">
-          <strong>${esc(t.title)}</strong>
-          <small>${esc(t.artist)} · ${esc(t.region)} ${t.cert ? '· ' + t.cert : ''}</small>
-        </div>
-        ${t.audioUrl ? `<a class="btn-secondary btn-sm" href="${t.audioUrl}" download="${esc(t.title)}.mp3">⬇</a>` : `<button class="btn-secondary btn-sm" data-play="${idx}">▶</button>`}
+  const posterCard = v => `
+    <article class="card-item">
+      <div class="card-thumb">
+        <img src="${v.cover}" alt="${esc(v.title)}" />
+        <span class="b-accent">${esc(v.tag)}</span>
       </div>
-    `;
-  }).join('');
-
-  $('#homeTracksGrid').innerHTML = tracksHTML;
-  $('#artistTabTracks').innerHTML = `<div class="tracks-grid">${tracksHTML}</div>`;
-
-  const posterHTML = item => `
-    <article class="poster-card">
-      <div class="poster-img-wrap">
-        <img src="${item.cover}" alt="${esc(item.title)}" />
-        <div class="poster-badges"><span class="badge-gold">${esc(item.tag)}</span></div>
-      </div>
-      <div class="poster-body">
+      <div class="card-body">
         <div>
-          <strong>${esc(item.title)}</strong>
-          <small>${esc(item.region)}</small>
+          <strong>${esc(v.title)}</strong>
+          <small>${esc(v.cat)}</small>
         </div>
-        <div class="hero-actions">
-          <button class="btn-primary btn-sm" data-watch-id="${item.id}">▶ Regarder</button>
-          <button class="btn-secondary btn-sm" data-fav-id="${item.id}">${watchlist.includes(item.id) ? '★' : '+'}</button>
+        <div class="hero-cta-row">
+          <button class="cta-pill" style="padding:6px 12px;font-size:11px" data-open-video="${v.id}">▶ Lire</button>
+          <button class="ghost-pill" style="padding:6px 10px;font-size:11px" data-toggle-fav="${v.id}">${watchlist.includes(v.id) ? '★' : '+'}</button>
         </div>
       </div>
     </article>
   `;
 
-  $('#homePostersRow').innerHTML = VIDEO_DB.filter(match).map(posterHTML).join('');
-  $('#cinemaCatalogRow').innerHTML = VIDEO_DB.filter(v => v.type === 'cinema').map(posterHTML).join('');
-  $('#animeCatalogRow').innerHTML = VIDEO_DB.filter(v => v.type === 'anime').map(posterHTML).join('');
-  $('#artistTabVideos').innerHTML = VIDEO_DB.map(posterHTML).join('');
-  $('#watchlistContainer').innerHTML = VIDEO_DB.filter(v => watchlist.includes(v.id)).map(posterHTML).join('') || '<p class="muted">Votre Watchlist est vide.</p>';
+  const vids = CATALOG_VIDEOS.filter(match);
+  $('#cinemaRail').innerHTML = vids.map(posterCard).join('');
+  $('#fullVideoGrid').innerHTML = CATALOG_VIDEOS.map(posterCard).join('');
+  $('#mtab-clips').innerHTML = CATALOG_VIDEOS.map(posterCard).join('');
+  $('#watchlistGrid').innerHTML = CATALOG_VIDEOS.filter(v => watchlist.includes(v.id)).map(posterCard).join('') || '<p style="color:var(--muted)">Aucun élément dans la Watchlist.</p>';
 
-  const cultHTML = CULTURES.map(c => `
-    <div class="culture-card">
-      <img src="${c.img}" alt="${esc(c.title)}" />
-      <div class="culture-cap">
-        <span class="kicker">${esc(c.origin)}</span>
-        <strong>${esc(c.title)}</strong>
+  const musicHTML = CATALOG_MUSIC.filter(match).map((m, i) => {
+    const active = currentIdx === i && isPlaying;
+    return `
+      <div class="m-card ${active ? 'playing' : ''}">
+        <div class="m-thumb" data-play-idx="${i}">
+          <img src="${m.cover}" alt="" />
+          <span>${active ? '⏸' : '▶'}</span>
+        </div>
+        <div class="m-meta">
+          <strong>${esc(m.title)}</strong>
+          <small>${esc(m.artist)}</small>
+        </div>
+        <button class="ghost-pill" style="padding:6px 11px;font-size:11px" data-play-idx="${i}">${active ? 'En cours' : 'Écouter'}</button>
+      </div>
+    `;
+  }).join('');
+
+  $('#homeMusicGrid').innerHTML = musicHTML;
+  $('#mtab-list').innerHTML = musicHTML;
+
+  const liveHTML = LIVE_GALLERY.map(g => `
+    <div class="g-tile">
+      <img src="${g.img}" alt="${esc(g.title)}" />
+      <div class="g-cap">
+        <span class="eyebrow">${esc(g.sub)}</span>
+        <strong>${esc(g.title)}</strong>
       </div>
     </div>
   `).join('');
-  $('#homeCultureStrip').innerHTML = cultHTML;
-  $('#fullCultureGrid').innerHTML = cultHTML;
+
+  $('#liveRail').innerHTML = liveHTML;
+  $('#fullLiveGrid').innerHTML = liveHTML;
 }
 
-$('#azBar').innerHTML = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l => `<button type="button" data-az="${l}">${l}</button>`).join('');
-
-let mIdx = 0;
-function loadManga(i) {
-  mIdx = (i + MANGA_DB.length) % MANGA_DB.length;
-  const m = MANGA_DB[mIdx];
-  $('#mangaReaderTitle').textContent = m.title;
-  $('#webtoonStream').innerHTML = m.pages.map(p => `<div class="wt-page"><img src="${p.img}" alt="" /><p>${esc(p.text)}</p></div>`).join('');
-}
-$('#prevMangaBtn').onclick = () => loadManga(mIdx - 1);
-$('#nextMangaBtn').onclick = () => loadManga(mIdx + 1);
-
-function switchView(v) {
-  document.querySelectorAll('.view-page').forEach(p => p.hidden = p.id !== `view-${v}`);
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === v));
-  $('#sidebar').classList.remove('open');
-  window.scrollTo(0, 0);
-}
+$('#alphaGrid').innerHTML = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(ch => `<button type="button" data-az="${ch}">${ch}</button>`).join('');
 
 document.addEventListener('click', e => {
-  const vBtn = e.target.closest('[data-view]');
-  const pBtn = e.target.closest('[data-play]');
-  const wBtn = e.target.closest('[data-watch-id]');
-  const fBtn = e.target.closest('[data-fav-id]');
-  const qPill = e.target.closest('.q-pill');
-  const aTab = e.target.closest('.a-tab');
-  const rPill = e.target.closest('.role-pill');
-  const cPlan = e.target.closest('.choose-plan');
-  const az = e.target.closest('[data-az]');
+  const secBtn = e.target.closest('[data-section]');
+  const stepBtn = e.target.closest('[data-scroll]');
+  const filterBtn = e.target.closest('.f-chip');
+  const playBtn = e.target.closest('[data-play-idx]');
+  const vidBtn = e.target.closest('[data-open-video]');
+  const favBtn = e.target.closest('[data-toggle-fav]');
+  const azBtn = e.target.closest('[data-az]');
+  const subtabBtn = e.target.closest('.subtab');
+  const planBtn = e.target.closest('.pick-plan');
+  const modeBtn = e.target.closest('.mode-btn');
 
-  if (vBtn) { e.preventDefault(); switchView(vBtn.dataset.view); }
-  else if (pBtn) playMusic(Number(pBtn.dataset.play));
-  else if (wBtn) {
-    const item = VIDEO_DB.find(v => v.id === wBtn.dataset.watchId);
-    if (item) {
-      if (item.videoUrl) {
-        switchView('cinema');
-        const vid = $('#theaterVideo');
-        $('#generatedVideoCanvas').style.display = 'none';
-        $('#theaterOverlay').style.display = 'none';
-        vid.style.display = 'block';
-        vid.src = item.videoUrl;
-        vid.play();
-      } else {
-        runAnimatedVideo(item.clipImgs || [item.cover], item.title);
-      }
-    }
-  } else if (fBtn) {
-    const id = fBtn.dataset.favId;
+  if (secBtn) { e.preventDefault(); goSection(secBtn.dataset.section); }
+  else if (stepBtn) {
+    const rail = document.getElementById(stepBtn.dataset.scroll);
+    if (rail) rail.scrollLeft += Number(stepBtn.dataset.dir) * 320;
+  } else if (filterBtn) {
+    document.querySelectorAll('.f-chip').forEach(c => c.classList.remove('active'));
+    filterBtn.classList.add('active');
+    activeFilter = filterBtn.dataset.filter;
+    renderViews();
+  } else if (playBtn) playTrack(Number(playBtn.dataset.playIdx));
+  else if (vidBtn) {
+    const v = CATALOG_VIDEOS.find(x => x.id === vidBtn.dataset.openVideo);
+    if (v) launchClip(v.frames, v.title);
+  } else if (favBtn) {
+    const id = favBtn.dataset.toggleFav;
     watchlist = watchlist.includes(id) ? watchlist.filter(x => x !== id) : [...watchlist, id];
-    localStorage.setItem('gar_watchlist', JSON.stringify(watchlist));
-    toast('Watchlist mise à jour !');
-    renderAll();
-  } else if (qPill) {
-    document.querySelectorAll('.q-pill').forEach(p => p.classList.remove('active'));
-    qPill.classList.add('active');
-    activeFilter = qPill.dataset.filter;
-    renderAll();
-  } else if (aTab) {
-    document.querySelectorAll('.a-tab').forEach(t => t.classList.remove('active'));
-    aTab.classList.add('active');
-    const target = aTab.dataset.atab;
-    $('#artistTabTracks').hidden = target !== 'tracks';
-    $('#artistTabVideos').hidden = target !== 'videos';
-    $('#artistTabEpk').hidden = target !== 'epk';
-  } else if (rPill) {
-    document.querySelectorAll('.role-pill').forEach(p => p.classList.remove('active'));
-    rPill.classList.add('active');
-    const r = rPill.dataset.role;
-    switchView(r === 'ceo' ? 'ceo' : r === 'artist' ? 'studio' : 'home');
-  } else if (cPlan) {
-    $('#userPlanTag').textContent = cPlan.dataset.plan;
-    toast(`Formule activée : ${cPlan.dataset.plan}`);
-  } else if (az) {
-    $('#searchInput').value = az.dataset.az;
-    renderAll();
+    localStorage.setItem('gw_watchlist', JSON.stringify(watchlist));
+    notify('Watchlist mise à jour');
+    renderViews();
+  } else if (azBtn) {
+    $('#globalSearch').value = azBtn.dataset.az;
+    renderViews();
+  } else if (subtabBtn) {
+    document.querySelectorAll('.subtab').forEach(t => t.classList.remove('active'));
+    subtabBtn.classList.add('active');
+    const target = subtabBtn.dataset.mtab;
+    $('#mtab-list').hidden = target !== 'list';
+    $('#mtab-clips').hidden = target !== 'clips';
+    $('#mtab-bio').hidden = target !== 'bio';
+  } else if (planBtn) {
+    $('#planChip').textContent = planBtn.dataset.plan;
+    notify(`Offre active : ${planBtn.dataset.plan}`);
+  } else if (modeBtn) {
+    document.querySelectorAll('.mode-btn').forEach(m => m.classList.remove('active'));
+    modeBtn.classList.add('active');
+    const m = modeBtn.dataset.mode;
+    goSection(m === 'creator' ? 'studio' : m === 'vip' ? 'account' : 'home');
   }
 });
 
-$('#plexVideoInput').onchange = e => {
-  const f = e.target.files[0];
-  if (!f) return;
-  if (clipTimer) clearInterval(clipTimer);
-  $('#generatedVideoCanvas').style.display = 'none';
-  $('#theaterOverlay').style.display = 'none';
-  const v = $('#theaterVideo');
-  v.style.display = 'block';
-  v.src = URL.createObjectURL(f);
-  v.play();
+$('#buildClipBtn').onclick = () => {
+  const presets = {
+    stage: ['./IMG_1894.jpeg', './IMG_1893.jpeg', './IMG_1890.jpeg', './IMG_1891.jpeg'],
+    night: ['./IMG_1899.jpeg', './IMG_1897.jpeg', './IMG_1895.jpeg', './IMG_1898.jpeg', './IMG_1900.jpeg'],
+    mix: LIVE_GALLERY.map(x => x.img)
+  };
+  launchClip(presets[$('#clipPresetSelect').value] || presets.stage, $('#clipTitleInput').value.trim() || 'Clip GAR');
 };
 
-$('#accountForm').onsubmit = e => {
+$('#localVideoFile').onchange = e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (clipInterval) clearInterval(clipInterval);
+  $('#clipCanvas').hidden = true;
+  $('#cinemaOverlay').hidden = true;
+  const vp = $('#mainVideoPlayer');
+  vp.hidden = false;
+  vp.src = URL.createObjectURL(file);
+  vp.play();
+};
+
+$('#vaultForm').onsubmit = async e => {
   e.preventDefault();
-  const name = $('#regName').value.trim(), role = $('#regRole').value;
-  $('#accountBtn').textContent = name;
-  toast(`Compte activé pour ${name} !`);
-  switchView(role === 'ceo' ? 'ceo' : role === 'artist' ? 'studio' : 'home');
+  const files = [...$('#vaultFiles').files];
+  if (!files.length) return;
+  for (const f of files) {
+    const buf = await f.arrayBuffer();
+    const digest = await crypto.subtle.digest('SHA-256', buf);
+    const hex = [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
+    const title = $('#vaultTitle').value.trim() || f.name.replace(/\.[^.]+$/, '');
+    const url = URL.createObjectURL(f);
+    if (f.type.startsWith('video/')) {
+      CATALOG_VIDEOS.unshift({ id: 'u-' + Date.now() + Math.random(), cat: 'Cinéma', title, tag: 'IMPORT', free: true, cover: './IMG_1894.jpeg', frames: ['./IMG_1894.jpeg'], desc: title });
+      const vp = $('#mainVideoPlayer'); $('#clipCanvas').hidden = true; $('#cinemaOverlay').hidden = true; vp.hidden = false; vp.src = url;
+    } else {
+      CATALOG_MUSIC.unshift({ id: 'u-' + Date.now() + Math.random(), cat: 'Musique', title, artist: 'Import Local', cover: './IMG_1899.jpeg', freq: 330, free: true, audioUrl: url });
+    }
+    $('#proofOutput').innerHTML = `<strong>Titre :</strong> ${esc(title)}<br><strong>SHA-256 :</strong> ${hex}`;
+    $('#vaultList').innerHTML += `<div style="padding:6px 0;border-top:1px solid var(--line);font-size:12px">${esc(title)} · <code>${hex.slice(0, 12)}…</code></div>`;
+  }
+  $('#vaultFiles').value = '';
+  notify('Fichier ajouté et certifié');
+  renderViews();
 };
 
-$('#heroPlayBtn').onclick = () => runAnimatedVideo(['IMG_1894.jpeg', 'IMG_1899.jpeg', 'IMG_1893.jpeg'], 'GAR Universe — Ouverture Live');
-$('#thPlaySoundBtn').onclick = () => playMusic(0);
-$('#heroWatchlistBtn').onclick = () => { toast('Ajouté à votre Watchlist !'); switchView('watchlist'); };
-$('#openSidebar').onclick = () => $('#sidebar').classList.add('open');
-$('#closeSidebar').onclick = () => $('#sidebar').classList.remove('open');
-$('#searchInput').oninput = renderAll;
-$('#saveSbBtn').onclick = () => { localStorage.setItem('gar_sb_url', $('#sbUrl').value); localStorage.setItem('gar_sb_key', $('#sbKey').value); toast('Configuration Supabase enregistrée !'); };
+$('#profileForm').onsubmit = e => { e.preventDefault(); notify(`Profil enregistré pour ${$('#accName').value.trim()}`); };
+$('#saveCfgBtn').onclick = () => { localStorage.setItem('gw_sb_url', $('#cfgUrl').value); localStorage.setItem('gw_sb_key', $('#cfgKey').value); notify('Configuration enregistrée'); };
+$('#heroWatchBtn').onclick = () => launchClip(['./IMG_1894.jpeg', './IMG_1899.jpeg', './IMG_1893.jpeg'], 'GAR Wangakotan — À la une');
+$('#heroInfoBtn').onclick = () => goSection('music');
+$('#cpLaunchBtn').onclick = () => launchClip(['./IMG_1894.jpeg', './IMG_1899.jpeg', './IMG_1893.jpeg'], $('#cpTitle').textContent);
+$('#cpSaveBtn').onclick = () => notify('Ajouté à la Watchlist');
+$('#openDrawer').onclick = () => $('#sidebar').classList.add('open');
+$('#closeDrawer').onclick = () => $('#sidebar').classList.remove('open');
+$('#globalSearch').oninput = renderViews;
 
-function toast(m) {
-  const t = $('#toast'); t.textContent = m; t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 3200);
-}
-
-renderSequencer();
-loadManga(0);
-renderAll();
-restoreWorks();
+renderDaw();
+renderViews();
