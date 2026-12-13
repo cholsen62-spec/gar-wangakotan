@@ -1,281 +1,399 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GAR · Kotan-Wanga — Distribution, Droits ACP, SHA-256 & Wave</title>
-  <link rel="stylesheet" href="style.css">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#10100f" />
+  <meta name="description" content="GAR — Global Artist Rights · Ngomo. Plateforme internationale de découverte musicale, d'archivage culturel, d'empreinte numérique SHA-256 et de gestion transparente des droits d'auteur." />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <title>GAR — Global Artist Rights · Ngomo</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- ÉCRAN DE CONNEXION / INSCRIPTION -->
-  <div id="authScreen" class="auth-overlay">
-    <div class="auth-box">
-      <div class="brand-badge">GAR · KOTAN-WANGA</div>
-      <h2>Espace Créateur & Label</h2>
-      <p class="muted">Connectez-vous pour gérer votre catalogue, vos droits ACP (Auteur · Compositeur · Producteur) et vos retraits Wave / Mobile Money.</p>
-      
-      <form id="authForm">
-        <label>Nom d'artiste ou de label</label>
-        <input type="text" id="authName" placeholder="Ex: Olsen TCHIBINDA" required>
-        <label>Adresse e-mail</label>
-        <input type="email" id="authEmail" placeholder="artiste@gar-music.com" required>
-        <label>Pays / Zone</label>
-        <select id="authCountry">
-          <option value="GA">Gabon (FCFA XAF)</option>
-          <option value="CM">Cameroun (FCFA XAF)</option>
-          <option value="SN">Sénégal (Wave · FCFA XOF)</option>
-          <option value="CI">Côte d'Ivoire (Wave · FCFA XOF)</option>
-          <option value="CD">RDC (Mobile Money)</option>
-          <option value="RW">Rwanda (MTN MoMo / Airtel)</option>
-        </select>
-        <button type="submit" class="btn primary full">Accéder à mon studio →</button>
-      </form>
-      <button id="demoLoginBtn" class="btn ghost full" style="margin-top:10px">⚡ Entrer en mode démo rapide</button>
-    </div>
-  </div>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
 
-  <!-- APPLICATION PRINCIPALE -->
-  <div class="app">
-    <aside class="sidebar">
-      <div class="logo"><b>GAR</b> Kotan-Wanga</div>
+  <!-- EN-TÊTE PRINCIPAL -->
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a href="#discover" class="brand" data-nav="discover">
+        <div class="brand-row">
+          <span class="brand-mark">GAR</span>
+          <span class="brand-badge">NGOMO</span>
+        </div>
+        <small>GLOBAL ARTIST RIGHTS · AFRIQUE CENTRALE & MONDE</small>
+      </a>
 
-      <nav>
-        <button class="nav-btn active" data-section="dashboard">📊 Tableau de bord</button>
-        <button class="nav-btn" data-section="releases">🎵 Mes Sorties</button>
-        <button class="nav-btn" data-section="acp">⚖️ Droits ACP & Splits</button>
-        <button class="nav-btn" data-section="certification">🛡️ Certification SHA-256</button>
-        <button class="nav-btn" data-section="royalties">💸 Royalties & Wave</button>
-        <button class="nav-btn" data-section="analytics">📈 Analytics Pro</button>
+      <nav class="nav" id="mainNav" aria-label="Navigation principale">
+        <a href="#discover" class="active" data-nav="discover">Découvrir</a>
+        <a href="#clips" data-nav="clips">Clips</a>
+        <a href="#studio" data-nav="studio">Espace artiste</a>
+        <a href="#rights" data-nav="rights">Protection & Droits</a>
+        <a href="#culture" data-nav="culture">Culture</a>
+        <a href="#contact" data-nav="contact">Contact</a>
       </nav>
 
-      <div class="artist-card">
-        <div class="avatar" id="userAvatar">O</div>
-        <div class="artist-meta">
-          <strong id="userNameDisplay">Olsen TCHIBINDA</strong>
-          <small id="userCountryDisplay">Compte Pro · GA</small>
-        </div>
-        <button id="logoutBtn" title="Déconnexion" class="icon-btn">⎋</button>
+      <div class="top-actions">
+        <button class="pill" data-jump="#studio">Commencer</button>
+        <button class="mobile-toggle" id="mobileToggle" aria-label="Menu">☰</button>
       </div>
-    </aside>
+    </div>
+  </header>
 
-    <main class="main">
-      <!-- 1. TABLEAU DE BORD -->
-      <section id="dashboard" class="section active">
-        <div class="header-row">
-          <div>
-            <h1>Tableau de bord</h1>
-            <p class="muted">Vue globale de vos écoutes, revenus FCFA et répartition ACP.</p>
-          </div>
-          <button class="btn primary" onclick="playTrack(0)">▶ Lancer l'écoute en direct</button>
+  <main class="wrap">
+    <!-- SECTION HÉROÏQUE -->
+    <section class="hero" id="discover">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span> LA CRÉATION MÉRITE UNE SCÈNE MONDIALE</div>
+        <h1>Votre art.<br /><span>Vos droits.</span><br />Votre monde.</h1>
+        <p>Une maison numérique pour découvrir les œuvres, présenter votre création, documenter le patrimoine d’Afrique centrale et garder une trace claire de vos contributions.</p>
+        <div class="actions">
+          <button class="btn" data-jump="#catalog">Explorer GAR</button>
+          <button class="btn ghost" data-jump="#studio">Espace artiste</button>
         </div>
-
-        <div class="cards">
-          <div class="card">
-            <h3>Écoutes totales</h3>
-            <p class="big" id="totalStreams">18 450</p>
-            <small class="positive">+24.5% ce mois-ci</small>
-          </div>
-          <div class="card">
-            <h3>Revenus cumulés</h3>
-            <p class="big" id="monthlyRevenue">36 900 FCFA</p>
-            <small class="muted">Taux moyen : 2 FCFA / stream</small>
-          </div>
-          <div class="card">
-            <h3>Solde disponible</h3>
-            <p class="big positive" id="balance">24 500 FCFA</p>
-            <small class="muted">Prêt pour retrait Wave / MoMo</small>
-          </div>
-          <div class="card">
-            <h3>Œuvres certifiées</h3>
-            <p class="big" id="certCount">3</p>
-            <small class="gold">Empreintes SHA-256 actives</small>
-          </div>
+        <div class="hero-status">
+          <span class="live-dot"></span>
+          <span>Application PWA prête à héberger · Stockage local persistant (IndexedDB) &amp; Architecture Supabase</span>
         </div>
+      </div>
 
-        <div class="grid-2">
-          <div class="card">
-            <h3>Croissance des écoutes (7 derniers jours)</h3>
-            <div class="bar-chart" id="weeklyChart"></div>
-          </div>
-          <div class="card">
-            <h3>Répartition ACP par défaut</h3>
-            <div id="dashAcpSummary" class="acp-bars"></div>
-          </div>
+      <div class="art" aria-label="Emblème GAR Ngomo">
+        <div class="orbit orbit-1"></div>
+        <div class="orbit orbit-2"></div>
+        <div class="sigil">G✦R</div>
+        <div class="sigil-sub">NGOMO · KOTAN-WANGA</div>
+      </div>
+    </section>
+
+    <!-- GAR DISCOVERY : CATALOGUE & LECTURE -->
+    <section class="section" id="catalog">
+      <div class="sectionhead">
+        <div>
+          <div class="eyebrow">GAR DISCOVERY · NGOMO</div>
+          <h2>À découvrir &amp; Catalogue</h2>
+          <div class="muted">Sélection musicale, archives culturelles et catalogue officiel prêt à recevoir vos fichiers audio.</div>
         </div>
-      </section>
-
-      <!-- 2. MES SORTIES -->
-      <section id="releases" class="section">
-        <div class="header-row">
-          <div>
-            <h1>Mes Sorties & Catalogue</h1>
-            <p class="muted">Cliquez sur un titre pour l'écouter dans le lecteur bas de page.</p>
-          </div>
-          <button class="btn primary" id="openReleaseModalBtn">+ Nouvelle sortie</button>
+        <div class="filter-bar">
+          <input id="search" type="search" placeholder="Rechercher une œuvre, un artiste…" aria-label="Rechercher une œuvre" />
+          <select id="genreFilter" aria-label="Filtrer par univers">
+            <option value="ALL">Tous les univers</option>
+            <option value="Afro-Soul">Afro-Soul &amp; R&amp;B</option>
+            <option value="Afrobeats">Afrobeats &amp; Groove</option>
+            <option value="Punu">Patrimoine &amp; Punu</option>
+            <option value="Acoustique">Acoustique &amp; Ballades</option>
+          </select>
         </div>
-        <div class="releases-grid" id="releasesGrid"></div>
-      </section>
+      </div>
 
-      <!-- 3. GESTION DES DROITS ACP -->
-      <section id="acp" class="section">
-        <h1>Gestion des Droits ACP (Auteur · Compositeur · Producteur)</h1>
-        <p class="muted">Définissez légalement les parts de chaque ayant droit sur vos œuvres. La somme doit toujours égaler 100 %.</p>
+      <!-- 3 CARTES PHARES GAR -->
+      <div class="grid three-cols" id="featuredCards">
+        <article class="card">
+          <div class="cover">♫</div>
+          <div class="cardbody">
+            <b>Échos du monde &amp; Ngomo</b>
+            <small>Catalogue musical · 16 titres référencés</small>
+            <div class="tag">MUSIQUE</div>
+          </div>
+        </article>
+        <article class="card">
+          <div class="cover c2">✺</div>
+          <div class="cardbody">
+            <b>Mémoires vivantes (Punu · Gabon)</b>
+            <small>Archives culturelles &amp; traditions documentées</small>
+            <div class="tag">CULTURE</div>
+          </div>
+        </article>
+        <article class="card">
+          <div class="cover c3">◈</div>
+          <div class="cardbody">
+            <b>Formes libres &amp; ALTICA</b>
+            <small>Arts visuels, narration &amp; storyboards</small>
+            <div class="tag">VISUEL</div>
+          </div>
+        </article>
+      </div>
 
-        <div class="grid-2">
-          <div class="card">
-            <h3>Configurer la répartition ACP</h3>
-            <label>Œuvre concernée</label>
-            <select id="acpWorkSelect"></select>
+      <!-- LISTE INTERACTIVE DES TITRES -->
+      <div class="catalog-box">
+        <div class="catalog-head">
+          <h3>Répertoire musical &amp; Écoute directe</h3>
+          <span class="muted" id="audioReadyCount">0 fichier audio lié sur cet appareil</span>
+        </div>
+        <div id="catalogList" class="track-list"></div>
+        <p class="notice">ⓘ Les fiches du catalogue sont pré-configurées. Importez vos fichiers MP3/WAV/M4A dans <strong>GAR Studio</strong> ci-dessous (ou cliquez sur « Lier MP3 ») : ils se rangent automatiquement sur la bonne fiche et restent enregistrés sur votre appareil.</p>
+      </div>
+    </section>
 
-            <label>Part Auteur — Parolier (A) %</label>
-            <input type="number" id="acpA" value="40" min="0" max="100" oninput="previewAcp()">
+    <!-- CLIPS VERTICAUX (EXPÉRIENCE MOBILE PLEIN ÉCRAN) -->
+    <section class="section" id="clips">
+      <div class="sectionhead">
+        <div>
+          <div class="eyebrow">GAR VIDEO · FORMAT VERTICAL</div>
+          <h2>Clips &amp; Extraits visuels</h2>
+          <div class="muted">Défilement vertical par aimantation. Touchez ▶ pour écouter le morceau associé ou ♥ pour soutenir l’artiste.</div>
+        </div>
+      </div>
+      <div class="clips-viewport" id="clipsViewport"></div>
+    </section>
 
-            <label>Part Compositeur — Mélodie / Beat (C) %</label>
-            <input type="number" id="acpC" value="35" min="0" max="100" oninput="previewAcp()">
+    <!-- GAR STUDIO : IMPORTATION, BIBLIOTHÈQUE & EMPREINTE SHA-256 -->
+    <section class="section" id="studio">
+      <div class="eyebrow">GAR STUDIO · PRODUCTION &amp; ARCHIVAGE</div>
+      <h2>Votre espace de création</h2>
+      <p class="muted">Importez un ou plusieurs fichiers audio ou documents, définissez les parts des ayants droit et générez un certificat d’empreinte SHA-256.</p>
 
-            <label>Part Producteur — Financement Master (P) %</label>
-            <input type="number" id="acpP" value="25" min="0" max="100" oninput="previewAcp()">
-
-            <p id="acpValidation" class="note ok">Total : 100 % (Valide)</p>
-            <button class="btn primary" style="margin-top:12px" onclick="saveAcpSplit()">Enregistrer le contrat ACP</button>
+      <div class="studio">
+        <!-- COLONNE GAUCHE : FORMULAIRE D'IMPORT -->
+        <div>
+          <div class="field">
+            <label for="title">Titre de l’œuvre (laisser vide en import multiple pour détection auto)</label>
+            <input id="title" placeholder="Ex. : Ombre de lumière" />
           </div>
 
-          <div class="card">
-            <h3>Simulation des gains ACP sur votre solde (<span id="acpPoolLabel">24 500 FCFA</span>)</h3>
-            <div id="acpBreakdown" class="acp-breakdown"></div>
-            <div class="info-box">
-              <strong>Rappel juridique OAPI / BUGADA / SACEM :</strong><br>
-              • <b>Auteur (A)</b> : détient les droits sur le texte/paroles.<br>
-              • <b>Compositeur (C)</b> : détient les droits sur la musique/instrumentale.<br>
-              • <b>Producteur (P)</b> : détient les droits voisins sur l'enregistrement sonore (Master).
+          <div class="field-row">
+            <div class="field">
+              <label for="artist">Nom d’artiste *</label>
+              <input id="artist" value="Olsen TCHIBINDA" placeholder="Votre nom d’artiste" />
+            </div>
+            <div class="field">
+              <label for="kind">Type / Univers</label>
+              <select id="kind">
+                <option value="Musique">Musique</option>
+                <option value="Afro-Soul">Afro-Soul &amp; R&amp;B</option>
+                <option value="Afrobeats">Afrobeats &amp; Groove</option>
+                <option value="Punu">Patrimoine &amp; Punu</option>
+                <option value="Podcast">Podcast</option>
+                <option value="Vidéo">Vidéo</option>
+                <option value="Arts visuels">Arts visuels</option>
+                <option value="Littérature">Littérature</option>
+              </select>
             </div>
           </div>
-        </div>
-      </section>
 
-      <!-- 4. CERTIFICATION SHA-256 -->
-      <section id="certification" class="section">
-        <h1>Certification & Preuve d'Antériorité (SHA-256)</h1>
-        <p class="muted">Générez une empreinte cryptographique horodatée incluant vos parts ACP et un code ISRC.</p>
-
-        <div class="card form-card">
-          <form id="certForm">
-            <label>Titre de l'œuvre</label>
-            <input type="text" id="workTitle" placeholder="Ex: Chant du Fleuve Ogooué" required>
-
-            <label>Auteur(s) / Compositeur(s) / Producteur(s)</label>
-            <input type="text" id="workArtist" placeholder="Ex: Olsen TCHIBINDA (A:40% C:35% P:25%)" required>
-
-            <label>Fichier maître (WAV, MP3, PDF paroles)</label>
-            <input type="file" id="workFile">
-
-            <button type="submit" class="btn primary" style="margin-top:16px">🛡️ Générer le certificat SHA-256</button>
-          </form>
-        </div>
-        <div id="certList" style="margin-top:20px"></div>
-      </section>
-
-      <!-- 5. ROYALTIES & API WAVE -->
-      <section id="royalties" class="section">
-        <h1>Royalties & Paiements (API Wave & Mobile Money)</h1>
-        <div class="cards">
-          <div class="card">
-            <h3>Solde disponible</h3>
-            <p class="big positive" id="balanceRoyalties">24 500 FCFA</p>
+          <div class="field">
+            <label>Répartition des parts ayants droit (total obligatoire : 100 %)</label>
+            <div class="split-inputs">
+              <div>
+                <small>Auteur (%)</small>
+                <input type="number" id="splitAuthor" value="40" min="0" max="100" />
+              </div>
+              <div>
+                <small>Compositeur (%)</small>
+                <input type="number" id="splitComposer" value="30" min="0" max="100" />
+              </div>
+              <div>
+                <small>Producteur (%)</small>
+                <input type="number" id="splitProducer" value="30" min="0" max="100" />
+              </div>
+            </div>
           </div>
-          <div class="card">
-            <h3>Statut Passerelle Wave</h3>
-            <p class="big" style="font-size:18px;color:#38bdf8">🌊 Wave Payout API Prête</p>
-            <small class="muted">Transfert instantané sans frais cachés</small>
+
+          <div class="field">
+            <label class="checkbox-label">
+              <input type="checkbox" id="rightsDeclaration" />
+              <span>Je déclare détenir les droits sur ces œuvres ou disposer de l’autorisation écrite des ayants droit.</span>
+            </label>
           </div>
+
+          <div class="field">
+            <label for="file">Fichier(s) audio ou document (sélection multiple autorisée)</label>
+            <input type="file" id="file" multiple accept="audio/*,video/*,image/*,.pdf" />
+          </div>
+
+          <div class="actions" style="margin-top:16px">
+            <button class="btn" id="addWorkBtn">Ajouter et certifier</button>
+            <button class="btn ghost" id="calcHashBtn" type="button">Empreinte SHA-256 seule</button>
+          </div>
+
+          <div class="notice" id="studioStatus">Stockage local persistant : vos fichiers importés sont conservés sur cet appareil même après fermeture de la page.</div>
         </div>
 
-        <div class="grid-2">
-          <div class="card">
-            <h3>Demander un retrait</h3>
-            <label>Méthode de paiement</label>
-            <select id="paymentMethod" onchange="toggleWaveBox()">
-              <option value="wave">🌊 Wave Mobile Money (API Directe)</option>
-              <option value="airtel">🔴 Airtel Money (Gabon, RDC, Congo, Rwanda)</option>
-              <option value="mtn">🟡 MTN Mobile Money (Cameroun, Congo, Rwanda)</option>
-              <option value="orange">🟠 Orange Money (Cameroun, Côte d'Ivoire, Mali)</option>
-              <option value="moov">🔵 Moov Money (Gabon, Bénin, Togo)</option>
-              <option value="bank">🏦 Virement Bancaire International</option>
+        <!-- COLONNE DROITE : MA BIBLIOTHÈQUE & CERTIFICATS -->
+        <div>
+          <div class="lib-header">
+            <h3>Ma bibliothèque locale (<span id="libCount">0</span>)</h3>
+            <button class="mini-btn" id="clearLibBtn" type="button" title="Vider le stockage local">Réinitialiser</button>
+          </div>
+          <div id="library" class="result">Aucune œuvre importée pour le moment.</div>
+
+          <h3 style="margin-top:22px">Dernier certificat technique SHA-256</h3>
+          <div id="hash" class="result" style="margin-top:10px;overflow-wrap:anywhere">En attente d’un fichier.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAR PROTECT & ROYALTIES -->
+    <section class="section" id="rights">
+      <div class="eyebrow">GAR PROTECT &amp; ROYALTIES</div>
+      <h2>Garder une trace de ses contributions &amp; Simuler ses revenus</h2>
+
+      <div class="grid three-cols">
+        <div class="card cardbody">
+          <b>Identification &amp; Parts</b>
+          <p class="muted">Renseignez le titre, les auteurs, compositeurs, producteurs et leurs pourcentages exacts.</p>
+        </div>
+        <div class="card cardbody">
+          <b>Horodatage &amp; Historique</b>
+          <p class="muted">Conservez chaque version de travail avec un identifiant unique <code>NGM-XXXXXXXX</code>.</p>
+        </div>
+        <div class="card cardbody">
+          <b>Empreinte numérique</b>
+          <p class="muted">Vérifiez l’intégrité exacte d’un fichier grâce à son empreinte cryptographique SHA-256.</p>
+        </div>
+      </div>
+
+      <!-- SIMULATEUR DE REDEVANCES & PRÉPARATION DE RETRAIT -->
+      <div class="royalties-box">
+        <div>
+          <h3>Simulateur de répartition des revenus (FCFA)</h3>
+          <p class="muted" style="font-size:13px">Estimation indicative selon vos parts enregistrées dans GAR Studio (après 10 % de frais techniques).</p>
+          <div class="field-row">
+            <div class="field">
+              <label for="simPlays">Écoutes mensuelles estimées</label>
+              <input type="number" id="simPlays" value="50000" min="0" />
+            </div>
+            <div class="field">
+              <label for="simRate">Tarif indicatif / écoute (FCFA)</label>
+              <input type="number" id="simRate" value="2" min="0" step="0.5" />
+            </div>
+          </div>
+          <div class="split-bar" id="splitBar"></div>
+          <div id="simBreakdown" class="sim-details"></div>
+        </div>
+
+        <div class="payout-preview">
+          <h3>Demande de versement (Préparation)</h3>
+          <p class="muted" style="font-size:12.5px">Aucun code PIN secret n’est jamais demandé ici. Les paiements réels passeront par un prestataire agréé (Airtel Money, Moov Money, Wave, IBAN).</p>
+          <div class="field">
+            <label for="payoutMethod">Canal de versement souhaité</label>
+            <select id="payoutMethod">
+              <option>Airtel Money</option>
+              <option>Moov Money</option>
+              <option>Wave Mobile Money</option>
+              <option>Virement Bancaire (IBAN)</option>
             </select>
-
-            <div id="waveEndpointBox" class="wave-panel">
-              <label>URL de votre Backend Wave (laisser vide pour simulation)</label>
-              <input type="text" id="waveApiUrl" placeholder="Ex: https://mon-backend.onrender.com/api/wave/payout">
-            </div>
-
-            <label>Numéro de téléphone (avec indicatif pays)</label>
-            <input type="tel" id="withdrawPhone" value="+250796144304" placeholder="+221 77 000 00 00">
-
-            <label>Montant à retirer (FCFA — min. 1 000 FCFA)</label>
-            <input type="number" id="withdrawAmount" placeholder="Ex: 10000">
-
-            <button class="btn primary full" id="withdrawBtn" style="margin-top:14px">💸 Envoyer le paiement</button>
           </div>
-
-          <div class="card">
-            <h3>Historique des transactions</h3>
-            <ul id="withdrawHistory" class="history-list"></ul>
+          <div class="field">
+            <label for="payoutPhone">Numéro ou RIB bénéficiaire</label>
+            <input id="payoutPhone" placeholder="+241... ou +250 796 144 304" />
           </div>
+          <button class="btn ghost" id="preparePayoutBtn" type="button">Enregistrer le dossier de versement</button>
+          <div id="payoutFeedback" class="notice"></div>
         </div>
-      </section>
+      </div>
 
-      <!-- 6. ANALYTICS PRO -->
-      <section id="analytics" class="section">
-        <h1>Analytics Pro — Plateformes & Pays</h1>
-        <div class="grid-2">
-          <div class="card">
-            <h3>Écoutes par plateforme de streaming</h3>
-            <div id="platformBars" class="acp-bars"></div>
-          </div>
-          <div class="card">
-            <h3>Top Pays Auditeurs</h3>
-            <div id="countryBars" class="acp-bars"></div>
-          </div>
+      <p class="notice">Une empreinte SHA-256 prouve l’existence technique d’un fichier à un instant donné. Elle ne remplace pas, à elle seule, un enregistrement juridique auprès d’un organisme de gestion collective (BUGADA, OAPI, SACEM, etc.) ni une licence pour les reprises d’œuvres existantes.</p>
+    </section>
+
+    <!-- GAR CULTURE : PATRIMOINE DOCUMENTÉ -->
+    <section class="section" id="culture">
+      <div class="eyebrow">GAR CULTURE · NGOMO</div>
+      <h2>Patrimoine &amp; Traditions documentées</h2>
+      <p class="muted">Les expressions culturelles d’Afrique centrale sont présentées avec leur origine, leur fonction sociale et le respect des communautés détentrices.</p>
+
+      <div class="grid three-cols">
+        <article class="card cardbody">
+          <div class="tag">GABON · PEUPLE PUNU</div>
+          <h3 style="margin:10px 0 6px;font-size:18px">Masques Okuyi &amp; Kaolin Blanc</h3>
+          <p class="muted" style="font-size:13px">Originaire du sud du Gabon (Mouila, Tchibanga, Ndendé). Symbole de paix, de célébration et de lien avec les ancêtres. Diffusion respectueuse des contextes rituels.</p>
+        </article>
+        <article class="card cardbody">
+          <div class="tag">AFRIQUE CENTRALE · ORGANOLOGIE</div>
+          <h3 style="margin:10px 0 6px;font-size:18px">Harpe Ngombi &amp; Tambour Ngomo</h3>
+          <p class="muted" style="font-size:13px">Instruments traditionnels à cordes et à percussion qui structurent les récits chantés, les veillées poétiques et les rythmes contemporains Afro-Mystiques.</p>
+        </article>
+        <article class="card cardbody">
+          <div class="tag">TEXTILES &amp; SYMBOLES</div>
+          <h3 style="margin:10px 0 6px;font-size:18px">Tissage Raphia &amp; Géométrie</h3>
+          <p class="muted" style="font-size:13px">Les motifs géométriques tressés d’Afrique centrale transmettent l’histoire des lignages et inspirent l’identité graphique de GAR · Ngomo.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- COORDONNÉES & GOUVERNANCE DU PROJET -->
+    <section class="section" id="contact">
+      <div class="eyebrow">COORDONNÉES &amp; DIRECTION</div>
+      <h2>Contact &amp; Gouvernance GAR</h2>
+      <div class="contact-card">
+        <div>
+          <b>Direction &amp; Conception : TCHIBINDA CHRISLAIN OLSEN (T.C.O)</b>
+          <p class="muted">Fondateur · Auteur-Compositeur &amp; Développeur — Global Artist Rights (GAR · Ngomo)</p>
+          <ul class="contact-list">
+            <li><strong>Email officiel :</strong> <a href="mailto:cholsen62@gmail.com">cholsen62@gmail.com</a></li>
+            <li><strong>Téléphone / WhatsApp :</strong> <a href="tel:+250796144304">+250 796 144 304</a></li>
+            <li><strong>Localisation :</strong> Gisozi, Kigali (Rwanda) · Libreville (Gabon)</li>
+          </ul>
         </div>
-      </section>
-    </main>
-  </div>
+        <div class="contact-note">
+          <b>Prêt pour le déploiement Cloud</b>
+          <p class="muted" style="font-size:13px">Cette application fonctionne immédiatement hors-ligne et en ligne. Connectez votre instance Supabase via le fichier <code>database.sql</code> pour activer la synchronisation mondiale entre utilisateurs.</p>
+        </div>
+      </div>
+    </section>
+  </main>
 
-  <!-- LECTEUR AUDIO FIXE EN BAS STYLE SPOTIFY -->
-  <div class="player-bar">
-    <div class="pl-track">
-      <div class="pl-cover" id="plCover">🎵</div>
-      <div>
-        <strong id="plTitle">Danse du Rapide</strong>
-        <small id="plArtist">Olsen TCHIBINDA · ACP: 40/35/25</small>
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>GAR — GLOBAL ARTIST RIGHTS · NGOMO (T.C.O)</span>
+      <span>cholsen62@gmail.com · +250 796 144 304</span>
+    </div>
+  </footer>
+
+  <!-- LECTEUR AUDIO FIXE EN BAS -->
+  <div class="player" id="playerBar">
+    <div class="player-track">
+      <div class="player-art" id="playerArt">♪</div>
+      <div class="player-meta">
+        <strong id="playerTitle">Prêt pour l’écoute</strong>
+        <small id="playerArtist">Importez ou liez vos MP3 dans GAR Studio</small>
       </div>
     </div>
 
-    <div class="pl-controls">
-      <div class="pl-buttons">
-        <button onclick="prevTrack()">⏮</button>
-        <button class="pl-play" id="plPlayBtn" onclick="togglePlay()">▶</button>
-        <button onclick="nextTrack()">⏭</button>
-      </div>
-      <div class="pl-timeline">
-        <span id="plTimeCur">0:00</span>
-        <input type="range" id="plSeek" min="0" max="100" value="0" oninput="seekAudio(this.value)">
-        <span id="plTimeDur">3:15</span>
-      </div>
+    <div class="player-controls">
+      <button id="prevBtn" aria-label="Précédent">◀</button>
+      <button class="main-play" id="playPauseBtn" aria-label="Lecture / Pause">▶</button>
+      <button id="nextBtn" aria-label="Suivant">▶|</button>
     </div>
 
-    <div class="pl-live">
-      <span id="plBadge" class="badge-live">● PRÊT (+2 FCFA/s)</span>
+    <div class="player-progress">
+      <span id="curTime">0:00</span>
+      <input type="range" id="seekBar" min="0" max="100" value="0" aria-label="Progression" />
+      <span id="durTime">0:00</span>
+    </div>
+
+    <div class="player-actions">
+      <button class="mini-btn" id="lyricsToggleBtn" title="Afficher les paroles">Paroles</button>
     </div>
   </div>
 
-  <!-- MODALE CERTIFICAT -->
-  <div id="certModal" class="modal hidden">
-    <div class="modal-content">
-      <span class="close" id="closeModal">&times;</span>
-      <div id="certContent"></div>
+  <!-- TIROIR PAROLES -->
+  <aside class="drawer" id="lyricsDrawer" hidden>
+    <div class="drawer-head">
+      <b>Paroles &amp; Crédits</b>
+      <button id="closeLyricsBtn" aria-label="Fermer">✕</button>
     </div>
-  </div>
+    <div class="drawer-body" id="lyricsContent">Sélectionnez un titre pour afficher ses paroles.</div>
+  </aside>
+
+  <!-- ASSISTANTE NGOMO / GARA -->
+  <button class="fab" id="assistFab" aria-expanded="false">Besoin d’aide ?</button>
+  <aside class="drawer assist-drawer" id="assistDrawer" hidden>
+    <div class="drawer-head">
+      <b>Assistante GAR · Ngomo</b>
+      <button id="closeAssistBtn" aria-label="Fermer">✕</button>
+    </div>
+    <div class="assist-messages" id="assistMessages"></div>
+    <div class="assist-chips" id="assistChips"></div>
+    <div class="assist-form">
+      <input id="assistInput" placeholder="Posez votre question…" aria-label="Votre question" />
+      <button class="btn" id="assistSendBtn" style="padding:8px 14px">Envoyer</button>
+    </div>
+  </aside>
+
+  <input type="file" id="quickLinkInput" accept="audio/*" hidden />
+  <div class="toast" id="toast"></div>
 
   <script src="script.js"></script>
 </body>
